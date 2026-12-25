@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Twig &amp; Tell</title>
+<meta name="claude:search" content="A small tree identification game set in a New Jersey woodland. The player walks a patch of forest, inspects leaves, bark, seeds and winter buds, names each tree with help from an identification key, and earns XP to grow a knowledge tree that unlocks new clues and harder walks. Illustrated forest scene with trail-sign lettering, plus a field guide that fills in. Also known as a nature quiz, dendrology trainer or skill tree learning game.">
+<meta name="description" content="Learn to identify ten New Jersey trees from photos of their leaves, twigs, bark, seeds and winter buds.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@500;700;800&family=Overpass:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dfe8c9,#14201a);--card:light-dark(#fbfaf0,#203028);--ink:light-dark(#22301f,#eef0dc);--soft:light-dark(#4f5f45,#b3c2a8);--sign:light-dark(#56341f,#3a2417);--cream:#fff3d3;--blaze:#f2b51d;--line:light-dark(#b9c79d,#3b5143);--good:light-dark(#2d6b34,#8fd08c);--bad:light-dark(#a33a1e,#ff9d7e);
+--sky1:light-dark(#fbe7b5,#2a3b55);--sky2:light-dark(#c8e0cd,#58697a);--h1:light-dark(#b3cdae,#3f5661);--h2:light-dark(#86ad83,#2d4648);--h3:light-dark(#5c8a59,#203a35);--floor:light-dark(#7a9a4b,#24402b);--floor2:light-dark(#5f7f3a,#1b3222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"National Park",Overpass,sans-serif;line-height:1.08;margin:0}h2{font-size:32px}h3{font-size:21px}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border-radius:9px;border:2px solid var(--line);background:var(--card);padding:7px 14px;font-weight:600}
+button:disabled{cursor:default}button.go{background:var(--blaze);border-color:var(--blaze);color:#2a1a08}
+:focus-visible{outline:3px solid var(--blaze);outline-offset:2px}a{color:inherit}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sign);color:var(--cream)}header .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-block:12px}
+h1{font-size:36px;font-weight:800}#xp{flex:1 1 230px;font-weight:600}#bar{height:12px;border-radius:6px;background:#0005;margin-top:4px;overflow:hidden}#bar i{display:block;height:100%;background:var(--blaze);transition:width .5s}
+#lg{display:flex;gap:8px;align-items:center;font-weight:600}#lg select{font:inherit;min-height:44px;border-radius:9px;border:2px solid #fff6;background:var(--sign);color:var(--cream);padding:6px 10px}
+#scene{display:block;width:100%;height:clamp(360px,45vw,560px)}
+#scene .t{cursor:pointer}#scene .t:hover .crown,#scene .t:focus .crown{filter:brightness(1.1)}#scene .t:focus{outline:none}#scene .t:focus-visible .tag rect{stroke:var(--blaze);stroke-width:5}
+#under{background:var(--floor2);color:#fff}#under .wrap{padding-block:14px 18px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+:root{--on:#fff}#walks{display:flex;flex-wrap:wrap;gap:8px}#walks button{background:#0003;border-color:#fff7;color:#fff}#walks button[aria-pressed=true]{background:var(--cream);color:#3a2417;border-color:var(--cream)}
+</style>
+<header><div class="wrap"><h1>Twig &amp; Tell</h1><div id="xp"><span id="xpt"></span><div id="bar"><i></i></div></div><label id="lg"><span data-t>Language</span><select id="lang"><option value="en">English</option><option value="es">Español</option><option value="pl">Polski</option><option value="ru">Русский</option></select></label></div></header>
+<main>
+<svg id="scene" role="group" aria-label="A patch of forest. Choose a tree to look at it."></svg>
+<section id="under"><div class="wrap"><p id="msg" aria-live="polite"></p><div id="walks"></div></div></section>
+
+<style>
+#know{padding-block:clamp(28px,4vw,52px)}#know .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px 36px;align-items:center}
+#kt{position:relative;height:560px;margin-top:34px}#kt svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#kt button{position:absolute;transform:translate(-50%,-50%);width:23%;max-width:136px;padding:6px 4px;font-size:15px;line-height:1.15;min-height:52px;border-radius:14px}
+#kt button.own{background:#56341f;border-color:var(--cream);color:var(--cream)}#kt button.can{background:var(--blaze);border-color:var(--cream);color:#2a1a08}#kt button.no{color:var(--soft)}#kt button[aria-pressed=true]{box-shadow:0 0 0 4px var(--blaze)}
+#kd{background:var(--card);border-radius:14px;padding:22px;display:grid;gap:12px;justify-items:start}
+@media(max-width:760px){#know .wrap{grid-template-columns:minmax(0,1fr)}#kt{height:480px}#kt button{font-size:14px}}
+@media(max-width:350px){#kt button{font-size:12.5px;padding-inline:1px}}
+@media(max-width:640px){:lang(ru) #kt button{font-size:12.5px;padding-inline:0}}@media(max-width:350px){:lang(ru) #kt button{font-size:11px}#close{padding-inline:6px;font-size:14px;flex:none}}
+</style>
+<section id="know"><div class="wrap"><div><h2 data-t>Knowledge tree</h2><p id="pts"></p><div id="kt"></div></div><div id="kd" aria-live="polite"></div></div></section>
+
+<style>
+#guide{background:light-dark(#c9d8a6,#1a2a21);padding-block:clamp(28px,4vw,52px)}#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-top:18px}
+#cards article{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:6px;align-content:start}#cards img{height:180px;width:100%;object-fit:cover;border-radius:8px}#cards p{font-size:15.5px}#cards .un{color:var(--soft)}#cards .un img{opacity:.35;filter:grayscale(1)}
+.pips{display:flex;gap:5px;align-items:center;font-size:14px;color:var(--soft)}.pips i{width:22px;height:8px;border-radius:4px;background:var(--line)}.pips i.on{background:var(--good)}
+footer{padding:22px 0;font-size:15px;color:var(--soft)}footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+</style>
+<section id="guide"><div class="wrap"><h2 data-t>Field guide</h2><p data-t>Name a tree to fill in its page. Three correct IDs and you know it.</p><div id="cards"></div></div></section>
+</main>
+<footer><div class="wrap"><span id="saved" data-t>Trees vary more than one photo can show, so check the photo links before trusting an ID outdoors. Photos are from iNaturalist, resized.</span><button id="reset" data-t>Start over</button></div></footer>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(960px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--card);color:var(--ink)}dialog::backdrop{background:#0b150ecc}
+#up{width:min(560px,calc(100vw - 20px))}#ub{padding:18px;display:grid;gap:10px}#ub .k{display:grid;gap:4px;text-align:left;width:100%;padding:12px 14px;font-weight:400;border-color:var(--blaze)}#ub .k:disabled{border-color:var(--line);color:var(--soft)}#ub .k b{font-size:18px}#ub .k small{font-size:14px;font-weight:600}
+#dt,#ut{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--sign);color:var(--cream);padding:10px 18px;position:sticky;top:0;z-index:2}#dt button{background:none;border-color:#fff6}
+#dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:18px}
+#tabs{display:flex;flex-wrap:wrap;gap:6px}#tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#pic{background:light-dark(#edf1d8,#17241c);border-radius:12px;margin-block:10px}#pic img{display:block;width:100%;height:340px;object-fit:contain}.by{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere}#pic .by{padding:6px 10px}
+.q{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.q span{flex:0 0 100%;font-size:15px;color:var(--soft)}.q button{padding:5px 12px;font-size:15px}.q button[aria-pressed=true]{background:#2f7038;border-color:#2f7038;color:#fff}
+#names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}#names button{text-align:left;line-height:1.2}#names small{display:block;font-weight:400;font-size:14px;color:var(--soft)}#names .out,#names .x{text-decoration:line-through;opacity:.38}
+#say{border-radius:10px;font-weight:600;margin-bottom:10px;color:var(--bad)}#say:empty{display:none}
+#res{display:grid;gap:12px;justify-items:start}#res .big{color:var(--good);font-weight:700}
+#typed{display:flex;gap:8px}#typed input{flex:1;min-height:46px;border:2px solid var(--line);border-radius:9px;background:var(--bg);padding:6px 12px}
+@media(max-width:700px){#dg{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}#pic img{height:260px}#names button{padding-inline:10px;overflow-wrap:anywhere;hyphens:auto}}
+@media(max-height:480px){#pic img{height:max(170px,52dvh)}}
+</style>
+<dialog id="dlg" aria-labelledby="dh"><div id="dt"><h3 id="dh">What tree is this?</h3><button id="close" data-t>Close</button></div><div id="dg"><div><div id="tabs"></div><div id="pic"></div><p id="note"></p></div><div id="side"></div></div></dialog>
+<dialog id="up" aria-labelledby="uh"><div id="ut"><h3 id="uh"></h3></div><div id="ub"></div></dialog>
+
+<script src="species.js"></script>
+<script src="trees.js"></script>
+<script src="photos.js"></script>
+<script src="pl.js"></script>
+<script src="ru.js"></script>
+<script src="es.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const by=Object.fromEntries(SP.map(s=>[s.id,s]));
+// ---------- language ----------
+// The choice has its own key, so game saves are unchanged. _ looks up interface text, tx looks up species text.
+// To add a language: a file like pl.js, a line in LANGS and an option in the menu.
+const LANGS={pl:PL,ru:RU,es:ES},LG='ten-trees-lang';let lang='en';try{const l=localStorage.getItem(LG);if(LANGS[l])lang=l}catch{}
+// Which form a number takes: 0, 1 or 2.
+const form=n=>{const few=n%10>1&&n%10<5&&(n%100<12||n%100>14);return lang=='pl'?n==1?0:few?1:2:lang=='ru'?n%10==1&&n%100!=11?0:few?1:2:n==1?0:1};
+const _=(s,v={})=>{const f=(LANGS[lang]?.ui[s]||s).split('|');return(f[1]==null?f[0]:f[form(v.n)]).replace(/\{(\w+)\}/g,(m,k)=>v[k])};
+const EN={n:s=>s.n,s:s=>s.n,tell:s=>s.tell,leaf:s=>s.leaf,bark:s=>s.bark[3],seed:s=>s.fr[2],bud:s=>s.bud[2],wild:s=>s.wild,use:s=>s.use};
+const tx=(s,f)=>LANGS[lang]?LANGS[lang].sp[s.id][f]:EN[f](s);
+const low=t=>t.charAt(0).toLowerCase()+t.slice(1),mid=s=>LANGS[lang]?low(tx(s,'n')):s.n.toLowerCase().replace('american','American');
+function words(){document.documentElement.lang=lang;$('lang').value=lang;$('scene').setAttribute('aria-label',_('A patch of forest. Choose a tree to look at it.'));document.querySelectorAll('[data-t]').forEach(e=>e.textContent=_(e.dataset.t||=e.textContent))}
+// ---------- photos ----------
+// The source page names the tree, so link it only once the tree is named.
+const pic=(s,c,named)=>{const w=s.id+'-'+(c=='seed'?'fruit':c),k=PHOTOS[w]?w:s.id+'-leaf',[by,url]=PHOTOS[k];return`<img src="photos/${k}.jpg" alt="${_('Clue photo: {x}',{x:_(CL[c][0])})}" loading="lazy"><small class="by">${_('Photo')}: ${named?`<a href="${url}" target="_blank" rel="noopener">${by}</a>`:by}</small>`};
+const twigNote=s=>!s.tw?_('Needles grow in bundles, so this clue doesn’t apply.'):s.tw=='opp'?_('Leaves, buds and side branches come in pairs, straight across from each other. Few local trees do this, mainly maples, ashes and dogwoods.'):_('Leaves, buds and side branches take turns: one on this side, then one on that side.');
+// ---------- knowledge tree ----------
+const K=[
+{id:'leaf',n:'Leaf shape',x:50,y:91,c:0,d:'Look at lobes, edges and veins. You start the game with this one.'},
+{id:'twig',n:'Twig layout',x:12,y:64,c:1,p:'leaf',d:'Adds a twig clue. You can see whether leaves grow in pairs or take turns, which rules out most trees at a glance.'},
+{id:'bark',n:'Bark',x:37,y:61,c:1,p:'leaf',d:'Adds a bark clue. Bark works all year, even when the leaves are out of reach.'},
+{id:'seed',n:'Seeds and fruit',x:63,y:61,c:1,p:'leaf',d:'Adds a seed clue: acorns, cones, spiky balls and whatever else is under the tree.'},
+{id:'wild',n:'Wildlife',x:88,y:64,c:1,p:'leaf',d:'Adds a note to each field guide page on who eats, nests in or needs that tree.'},
+{id:'mem',n:'Name recall',x:12,y:33,c:2,p:'twig',d:'Opens a walk with no list of names. You type them yourself, for 1.5 times the XP.'},
+{id:'bonly',n:'Bark only',x:37,y:30,c:2,p:'bark',d:'Opens a walk where bark is your only clue, for 1.5 times the XP.'},
+{id:'wint',n:'Winter woods',x:63,y:30,c:2,p:'seed',d:'Opens a walk through bare trees. You work from buds, seeds and bark, for double XP.'},
+{id:'use',n:'Wood uses',x:88,y:33,c:1,p:'wild',d:'Adds a note on what each wood is used for.'},
+{id:'latin',n:'Latin names',x:50,y:8,c:2,p:'bonly',d:'Adds scientific names to the field guide, so you know exactly which species somebody means.'}];
+const kb=Object.fromEntries(K.map(k=>[k.id,k]));
+const WALKS=[['sum','Summer walk',null,1],['mem','Name recall','mem',1.5],['bonly','Bark only','bonly',1.5],['wint','Winter woods','wint',2]];
+const LV=60;
+const KEY=[
+{k:'type',q:'What kind of leaf?',s:'leaf',o:[['needle','Needles'],['simple','One blade'],['compound','Several leaflets']],t:s=>[s.type]},
+{k:'lobe',q:'Does the edge go in and out in lobes?',s:'leaf',o:[['yes','Lobed'],['no','Not lobed']],t:s=>s.lobe},
+{k:'tip',q:'If lobed, how do the lobes end?',s:'leaf',o:[['round','Rounded'],['point','Pointed']],t:s=>s.tip},
+{k:'vein',q:'Where do the big veins start?',s:'leaf',o:[['mid','Along a center line'],['fan','Fan out from the base']],t:s=>s.vein},
+{k:'tw',q:'How do the leaves sit on the twig?',s:'twig',o:[['opp','In pairs'],['alt','Taking turns']],t:s=>[s.tw]},
+{k:'bk',q:'What is the bark like?',s:'bark',o:[['smooth','Smooth'],['ridged','Ridged or blocky'],['shaggy','Curling strips'],['peel','Peeling to pale']],t:s=>s.bk}];
+// ---------- state ----------
+const fresh=run=>({v:1,run,xp:0,own:['leaf'],m:{},walks:0,walk:null});
+const LS='ten-trees-1';let S;try{S=JSON.parse(localStorage.getItem(LS))}catch{}if(!S||S.v!==1)S=fresh(0);
+const score=s=>s.run*1e7+s.xp*100+s.own.length;
+const has=k=>S.own.includes(k),pts=()=>Math.floor(S.xp/LV)-S.own.reduce((a,k)=>a+kb[k].c,0),cnt=i=>S.m[i]||0;
+let ref=null,busy=false,dirty=false;
+async function push(){if(!ref)return;dirty=true;if(busy)return;busy=true;while(dirty){dirty=false;try{await ref.set(JSON.parse(JSON.stringify(S)))}catch{break}}busy=false}
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch{}push()}
+function newWalk(kind){const pool=SP.map(s=>[Math.random()*(1+1.6*(3-Math.min(3,cnt(s.id)))),s.id]).sort((a,b)=>b[0]-a[0]).slice(0,6).map(p=>p[1]).sort(()=>Math.random()-.5);S.walk={kind,t:pool.map(id=>({id,done:0,bad:[],key:0})),gain:0,over:0};save()}
+if(!S.walk)newWalk('sum');
+// ---------- scene ----------
+const small=()=>innerWidth<620;
+function scene(){const sm=small(),H=sm?640:560,W=sm?600:Math.round(innerWidth/Math.max(360,Math.min(560,innerWidth*.45))*560),w=S.walk,wi=w.kind=='wint',r=rng(77);
+ const hill=(y,a,f,q)=>`<path d="M0 ${H}V${y}`+Array.from({length:7},(_,i)=>`Q${W*(i+.5)/7} ${y-a*(q[i%q.length])} ${W*(i+1)/7} ${y+((i*37)%17)-8}`).join('')+`V${H}Z" fill="${f}"/>`;
+ let far='';for(let i=0;i<(sm?16:34);i++){const x=r()*W,h=130+r()*150;far+=`<path d="M${x} ${H*.6}v-${h}" stroke="${wi?'#8b9aa0':'var(--h3)'}" stroke-width="${4+r()*7}" opacity=".45"/>`}
+ const pos=sm?[[105,326,.82],[300,312,.8],[495,328,.82],[105,604,.98],[305,612,1],[498,602,.98]]:[[120,470,1.16],[325,430,1.0],[525,488,1.24],[728,436,1.02],[925,484,1.2],[1122,446,1.08]].map(([x,y,k])=>[x*W/1240,y,k]);
+ const order=[...pos.keys()].sort((a,b)=>pos[a][1]-pos[b][1]);
+ $('scene').setAttribute('viewBox',`0 0 ${W} ${H}`);$('scene').setAttribute('preserveAspectRatio',sm?'xMidYMax meet':'xMidYMax slice');
+ if(sm)$('scene').style.height='auto';else $('scene').style.height='';
+ let fl='';for(let i=0;i<(sm?26:60);i++){const x=r()*W,y=H*.78+r()*H*.22;fl+=wi?`<ellipse cx="${x}" cy="${y}" rx="${10+r()*26}" ry="3" fill="#b9cbd3"/>`:`<path d="M${x} ${y}q-9 -14 -15 -13M${x} ${y}q-1 -17 2 -23M${x} ${y}q9 -13 16 -11" stroke="${r()>.5?'#8fae52':'#486b31'}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+ $('scene').innerHTML=`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${wi?'#9fb4c4':'var(--sky2)'}"/><stop offset=".7" stop-color="${wi?'#e9e4dc':'var(--sky1)'}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk)"/>`+hill(H*.42,60,wi?'#bccad2':'var(--h1)',[1,.5,.8])+hill(H*.52,46,wi?'#a3b4bd':'var(--h2)',[.6,1,.4])+far+hill(H*.62,24,wi?'#dfe7ea':'var(--floor)',[1,.4])+hill(H*.8,16,wi?'#eef3f4':'var(--floor2)',[.5,1])+fl+
+ order.map(i=>{const o=w.t[i],s=by[o.id],[x,y,k]=pos[i],tag=o.done?tx(s,'s'):'?',tw=o.done?tag.length*(sm?12.4:11.6)+26:46,fs=sm?23:21,cx=Math.max(tw/2+4,Math.min(W-tw/2-4,x));return`<g class="t" data-i="${i}" tabindex="0" role="button" aria-label="${o.done?_('{x}, named',{x:tx(s,'n')}):_('Unknown tree {n}',{n:i+1})}">${treeArt(s,x,y,sm?k*.72:k,wi)}<g class="tag"><rect x="${cx-tw/2}" y="${y-62}" width="${tw}" height="40" rx="7" fill="${o.done?'#56341f':'#f2b51d'}" stroke="#fff3d3" stroke-width="2"/><text x="${cx}" y="${y-34.5}" text-anchor="middle" font-family="National Park,Overpass,sans-serif" font-weight="700" font-size="${fs}" fill="${o.done?'#fff3d3':'#2a1a08'}">${tag}</text></g></g>`}).join('')}
+// ---------- page ----------
+let sel='twig';
+function top(){const p=pts(),lv=Math.floor(S.xp/LV)+1;$('xpt').textContent=_('Level {l}, {x} XP',{l:lv,x:S.xp})+(p?_(' · {n} knowledge point to spend| · {n} knowledge points to spend',{n:p}):'');$('bar').firstChild.style.width=S.xp%LV/LV*100+'%';
+ const w=S.walk,left=w.t.filter(t=>!t.done).length;$('msg').textContent=left?(left==6?_('Six trees to name. Pick one and take a close look.'):_('{n} tree left to name.|{n} trees left to name.',{n:left})):_('Walk finished: {x} XP. Pick your next walk.',{x:w.gain});
+ $('walks').innerHTML=WALKS.filter(k=>!k[2]||has(k[2])).map(k=>`<button data-w="${k[0]}" aria-pressed="${w.kind==k[0]&&!!left}">${left&&w.kind==k[0]?_(k[1]):_('Start {x}',{x:low(_(k[1]))})}</button>`).join('')}
+function know(){const p=pts();$('pts').textContent=_('Every {x} XP earns a knowledge point. ',{x:LV})+(p?_('You have {x}.',{x:p}):_('Next one in {x} XP.',{x:LV-S.xp%LV}));
+ const st=k=>has(k.id)?'own':has(k.p)&&p>=k.c?'can':'no';const W=$('kt').clientWidth,H=$('kt').clientHeight,nd=K.map(k=>{const a=k.p&&kb[k.p];return{x:k.x*W/100,y:k.y*H/100,px:a&&a.x*W/100,py:a&&a.y*H/100,st:st(k)}});
+ $('kt').innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${treeArt.know(W,H,nd)}</svg>`+K.map(k=>`<button data-k="${k.id}" class="${st(k)}" aria-pressed="${sel==k.id}" style="left:${k.x}%;top:${k.y}%">${_(k.n)}</button>`).join('');
+ const k=kb[sel],s=st(k);$('kd').innerHTML=`<h3>${_(k.n)}</h3><p>${_(k.d)}</p>`+(s=='own'?`<p><b>${_('You know this.')}</b></p>`:s=='can'?`<button class="go" id="buy">${_('Learn it for {n} point|Learn it for {n} points',{n:k.c})}</button>`:`<p><b>${has(k.p)?_('Costs {n} point. You have {p}.|Costs {n} points. You have {p}.',{n:k.c,p}):_('Learn {x} first.',{x:low(_(kb[k.p].n))})}</b></p>`)}
+const photo=s=>`<a href="https://www.inaturalist.org/search?q=${encodeURIComponent(s.l)}" target="_blank" rel="noopener">${_('See more photos on iNaturalist')}</a>`;
+const facts=s=>(has('wild')?`<p><b>${_('Wildlife.')}</b> ${tx(s,'wild')}</p>`:'')+(has('use')?`<p><b>${_('Wood.')}</b> ${tx(s,'use')}</p>`:'');
+function guide(){$('cards').innerHTML=SP.map(s=>{const c=cnt(s.id);return c?`<article>${pic(s,'leaf',1)}<h3>${tx(s,'n')}</h3>${has('latin')?`<p><i>${s.l}</i></p>`:''}<div class="pips">${[0,1,2].map(i=>`<i class="${c>i?'on':''}"></i>`).join('')}<span>${c>2?_('You know this one'):_('{x} of 3',{x:c})}</span></div><p>${tx(s,'leaf')}</p>${has('bark')?`<p><b>${_('Bark.')}</b> ${tx(s,'bark')}</p>`:''}${has('seed')?`<p><b>${_('Seeds.')}</b> ${tx(s,'seed')}</p>`:''}${facts(s)}<p>${photo(s)}</p></article>`:`<article class="un">${pic(s,'leaf')}<h3>${_('Not named yet')}</h3></article>`}).join('')}
+const all=()=>{top();scene();know();guide()};
+// ---------- looking at a tree ----------
+let cur=-1,tab,ans={},say='',won=null;
+const clues=()=>{const k=S.walk.kind;if(k=='bonly')return['bark'];if(k=='wint')return['bud','seed'].concat(has('bark')?['bark']:[]);return['leaf'].concat(['twig','bark','seed'].filter(has))};
+const CL={leaf:['Leaf',s=>tx(s,'leaf')],twig:['Twig',twigNote],bark:['Bark',s=>tx(s,'bark')],seed:['Seeds',s=>tx(s,'seed')],bud:['Buds',s=>tx(s,'bud')]};
+const fits=s=>KEY.every(q=>!ans[q.k]||q.t(s).includes(ans[q.k]));
+function open(i){cur=i;ans={};say='';won=null;tab=clues()[0];look();$('dlg').showModal();$('dlg').scrollTop=0}
+function look(){const o=S.walk.t[cur],s=by[o.id],cs=o.done?[...new Set([...clues(),'leaf'])]:clues();if(!cs.includes(tab))tab=cs[0];
+ $('dh').textContent=o.done?tx(s,'n'):_('What tree is this?');
+ $('tabs').innerHTML=cs.map(c=>`<button data-c="${c}" aria-pressed="${c==tab}">${_(CL[c][0])}</button>`).join('');$('pic').innerHTML=pic(s,tab,o.done);$('note').textContent=CL[tab][1](s);
+ if(o.done){$('side').innerHTML=`<div id="res">${won!=null?`<p class="big">${won.t}</p>`:''}<h2>${tx(s,'n')}</h2>${has('latin')?`<p><i>${s.l}</i></p>`:''}<p><b>${_('Remember it by:')}</b> ${low(tx(s,'tell'))}.</p>${facts(s)}<p>${photo(s)}</p><button class="go" id="next">${S.walk.t.some(t=>!t.done)?_('Next tree'):_('Back to the woods')}</button></div>`;return}
+ const typed=S.walk.kind=='mem',qs=typed?[]:KEY.filter(q=>cs.includes(q.s)),used=Object.keys(ans).length,ok=SP.filter(fits),m=WALKS.find(w=>w[0]==S.walk.kind)[3];
+ $('side').innerHTML=`<p id="say" role="status">${say}</p>`+(typed?`<h3>${_('Type its name')}</h3><p>${_('{x} XP on the first try.',{x:Math.round(20*m)})}</p><form id="typed"><input id="nm" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${_('Tree name')}"><button class="go">${_('Check')}</button></form>`:
+ `${qs.length?`<h3>${_('Narrow it down')}</h3><p style="margin-bottom:8px;font-size:15px">${_('Optional. Skip this and name it from memory for more XP.')}</p>`:''}${qs.map(q=>`<div class="q"><span>${_(q.q)}</span>${q.o.map(([v,t])=>`<button data-q="${q.k}" data-v="${v}" aria-pressed="${ans[q.k]==v}">${_(t)}</button>`).join('')}</div>`).join('')}<h3 style="margin-top:12px">${_('Name it')}</h3>${ok.length?'':`<p>${_('Nothing fits all of those answers. Change one and look again.')}</p>`}<div id="names">${SP.map(x=>`<button data-n="${x.id}" class="${o.bad.includes(x.id)?'x':fits(x)?'':'out'}" ${o.bad.includes(x.id)?'disabled':''}>${tx(x,'n')}${used&&ok.length<=4&&fits(x)&&cs.includes('leaf')?`<small>${tx(x,'tell')}</small>`:''}</button>`).join('')}</div>`)}
+function guess(id){const o=S.walk.t[cur],s=by[o.id],W=S.walk,m=WALKS.find(w=>w[0]==W.kind)[3];
+ if(id==s.id){const first=!cnt(s.id),base=o.bad.length?6:o.key?12:20,g=Math.round(base*m)+(first?10:0);o.done=1;if(!o.bad.length||first)S.m[s.id]=cnt(s.id)+1;won={t:`+${g} XP`+(first?_(', including 10 for a new tree'):!o.bad.length&&!o.key?_(', from memory'):'')};award(g);return}
+ if(!id){say=_('That isn’t one of the ten. Check the spelling, or look again.');return look()}
+ if(!o.bad.includes(id))o.bad.push(id);const x=by[id],cl=clues()[0];
+ if(o.bad.length>2){o.done=1;won={t:_('This one is {x}. +2 XP for looking.',{x:mid(s)})};award(2);return}
+ say=_('Not {x}. On that one, look for: {y}',{x:mid(x),y:CL[cl][1](x)});save();look()}
+function award(g){const W=S.walk,b=pts();S.xp+=g;W.gain+=g;if(!W.over&&W.t.every(t=>t.done)){W.over=1;S.walks++;S.xp+=15;W.gain+=15;won.t+=_(' · +15 for finishing the walk')}if(pts()>b){won.t+=_(' · New knowledge point!');up=+(S.own.length<K.length)}save();look();all();$('dlg').scrollTop=0}
+// ---------- level up ----------
+// up: a level was just gained. go: the tree to open once the pop-up closes.
+let up=0,go=-1;
+const learn=id=>{const k=kb[id];if(has(id)||!has(k.p)||pts()<k.c)return;S.own.push(id);save();all()};
+function levelUp(){const p=pts(),ks=K.filter(k=>k.p&&!has(k.id)&&has(k.p));$('uh').textContent=_('Level {l}!',{l:Math.floor(S.xp/LV)+1});
+ $('ub').innerHTML=`<p><b>${_('You have {n} knowledge point. What do you want to learn?|You have {n} knowledge points. What do you want to learn?',{n:p})}</b></p>`+ks.map(k=>`<button class="k" data-k="${k.id}" ${p<k.c?'disabled':''}><b>${_(k.n)}</b><span>${_(k.d)}</span><small>${_('Costs {n} point|Costs {n} points',{n:k.c})}</small></button>`).join('')+`<button id="later">${_('Save it for later')}</button>`;
+ if(!$('up').open)$('up').showModal();$('up').scrollTop=0}
+// ---------- events ----------
+// Buttons call these directly. The close events are for the Esc key.
+const shut=()=>{$('dlg').close();if(up){up=0;levelUp()}},upDone=()=>{$('up').close();const i=go;go=-1;if(i>=0)open(i)};
+$('dlg').addEventListener('close',()=>{if(!$('dlg').open)shut()});$('up').addEventListener('close',()=>{if(!$('up').open)upDone()});
+$('up').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.k){learn(b.dataset.k);if(K.some(k=>k.p&&!has(k.id)&&has(k.p)&&pts()>=k.c))return levelUp()}if(b||e.target==$('up'))upDone()});
+const pick=e=>{const t=e.target.closest('.t');if(t)open(+t.dataset.i)};
+$('scene').addEventListener('click',pick);$('scene').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
+$('walks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=S.walk;if(w.kind==b.dataset.w&&w.t.some(t=>!t.done))return;newWalk(b.dataset.w);all()});
+$('kt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;know();$('kt').querySelector(`[data-k=${sel}]`).focus({preventScroll:true})}});
+$('kd').addEventListener('click',e=>{if(e.target.id=='buy')learn(sel)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const n=$('nm')?.value;tab=b.dataset.c;look();if(n)$('nm').value=n}});
+$('side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){const{q,v}=b.dataset;if(ans[q]==v)delete ans[q];else ans[q]=v;S.walk.t[cur].key=1;save();look();$('side').querySelector(`[data-q=${q}][data-v=${v}]`).focus({preventScroll:true})}else if(b.dataset.n)guess(b.dataset.n);else if(b.id=='next'){const i=S.walk.t.findIndex(t=>!t.done);if(up){go=i;shut()}else{shut();if(i>=0)open(i)}}});
+$('side').addEventListener('submit',e=>{e.preventDefault();const c=t=>t.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[^\p{L}]/gu,''),v=c($('nm').value);if(!v)return;const s=SP.find(s=>[s.n,...s.al,s.l,...Object.values(LANGS).flatMap(L=>[L.sp[s.id].n,L.sp[s.id].s,...L.sp[s.id].al])].some(n=>c(n)==v));guess(s&&s.id);$('nm')?.focus()});
+$('close').onclick=shut;$('dlg').addEventListener('click',e=>{if(e.target==$('dlg'))shut()});
+let arm=0;$('reset').onclick=()=>{if(!arm){arm=1;$('reset').textContent=_('Tap again to erase all progress');setTimeout(()=>{arm=0;$('reset').textContent=_('Start over')},4000);return}arm=0;$('reset').textContent=_('Start over');S=fresh(S.run+1);newWalk('sum');all()};
+$('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem(LG,lang)}catch{}words();all()};
+let was=innerWidth;addEventListener('resize',()=>{if(innerWidth!=was){was=innerWidth;scene();know()}});
+words();all();
+// ---------- progress across devices ----------
+(async()=>{try{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/progress');
+ d.onSnapshot(sn=>{const x=sn.exists?sn.data():null;if(x&&x.v===1&&score(x)>score(S)){S=JSON.parse(JSON.stringify(x));try{localStorage.setItem(LS,JSON.stringify(S))}catch{}up=0;go=-1;$('dlg').close();$('up').close();all()}
+ if(!sn.metadata?.fromCache&&!ref){ref=d;if(!x||score(S)>score(x))push()}},()=>{})}catch{}})();
+}
+</script>
+</body></html>
