@@ -2,6 +2,20 @@
 // ui: English text -> Polish text. Forms split by | are for 1, for 2 to 4, and for 5 or more.
 // sp: species text. s is the short name used on the signs in the woods. al: other names accepted when typing.
 const PL={ui:{
+"Back up or restore":"Kopia zapasowa",
+"Your progress is saved in this browser only. Keep this code somewhere safe, then paste it here on any device to get your progress back.":"Postęp jest zapisany tylko w tej przeglądarce. Zachowaj ten kod w bezpiecznym miejscu, a potem wklej go tutaj na dowolnym urządzeniu, żeby odzyskać postęp.",
+"Your backup code":"Twój kod kopii zapasowej",
+"Copy code":"Skopiuj kod",
+"Copied.":"Skopiowano.",
+"Couldn’t copy it for you. Select the code and copy it yourself.":"Nie udało się skopiować. Zaznacz kod i skopiuj go samodzielnie.",
+"Paste a backup code":"Wklej kod kopii zapasowej",
+"It brings back your XP, skills and field guide, and starts a new walk.":"Przywraca XP, umiejętności i przewodnik oraz zaczyna nowy spacer.",
+"Restore":"Przywróć",
+"That code doesn’t work. Check that you copied all of it.":"Ten kod nie działa. Sprawdź, czy został skopiowany w całości.",
+"This replaces your current game ({a}) with the backup ({b}). Tap Restore again to go ahead.":"To zastąpi obecną grę ({a}) kopią zapasową ({b}). Naciśnij Przywróć jeszcze raz, aby potwierdzić.",
+"Progress restored: {x}.":"Postęp przywrócony: {x}.",
+"On an iPhone or iPad, your progress can be erased after seven days of browsing without a visit here. To avoid that, tap Share, then Add to Home Screen, and play from there. It starts as a new game, so bring your progress over with a backup code.":"Na iPhonie lub iPadzie postęp może zniknąć po siedmiu dniach korzystania z przeglądarki bez wizyty tutaj. Żeby tego uniknąć, wybierz Udostępnij, potem Do ekranu początkowego, i graj stamtąd. Tam zaczyna się nowa gra, więc przenieś postęp kodem kopii zapasowej.",
+"Got it":"Rozumiem",
 'Language':'Język','Knowledge tree':'Drzewo wiedzy','Field guide':'Przewodnik terenowy',
 'Name a tree to fill in its page. Three correct IDs and you know it.':'Nazwij drzewo, aby uzupełnić jego stronę. Po trzech poprawnych rozpoznaniach już je znasz.',
 'Trees vary more than one photo can show, so check the photo links before trusting an ID outdoors. Photos are from iNaturalist, resized.':'Drzewa różnią się bardziej, niż pokaże jedno zdjęcie, dlatego w terenie sprawdź też inne zdjęcia, zanim zaufasz rozpoznaniu. Zdjęcia pochodzą z iNaturalist i zostały zmniejszone.',

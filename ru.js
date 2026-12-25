@@ -1,6 +1,20 @@
 // ---------- Russian ----------
 // Same layout as pl.js.
 const RU={ui:{
+"Back up or restore":"Резервная копия",
+"Your progress is saved in this browser only. Keep this code somewhere safe, then paste it here on any device to get your progress back.":"Прогресс хранится только в этом браузере. Сохрани этот код в надёжном месте, а потом вставь его здесь на любом устройстве, чтобы вернуть прогресс.",
+"Your backup code":"Твой код резервной копии",
+"Copy code":"Скопировать код",
+"Copied.":"Скопировано.",
+"Couldn’t copy it for you. Select the code and copy it yourself.":"Не удалось скопировать. Выдели код и скопируй его вручную.",
+"Paste a backup code":"Вставь код резервной копии",
+"It brings back your XP, skills and field guide, and starts a new walk.":"Он вернёт XP, навыки и справочник и начнёт новую прогулку.",
+"Restore":"Восстановить",
+"That code doesn’t work. Check that you copied all of it.":"Этот код не подходит. Проверь, что он скопирован целиком.",
+"This replaces your current game ({a}) with the backup ({b}). Tap Restore again to go ahead.":"Текущая игра ({a}) будет заменена резервной копией ({b}). Нажми «Восстановить» ещё раз, чтобы продолжить.",
+"Progress restored: {x}.":"Прогресс восстановлен: {x}.",
+"On an iPhone or iPad, your progress can be erased after seven days of browsing without a visit here. To avoid that, tap Share, then Add to Home Screen, and play from there. It starts as a new game, so bring your progress over with a backup code.":"На iPhone или iPad прогресс может стереться после семи дней работы в браузере без захода сюда. Чтобы этого избежать, нажми «Поделиться», затем «На экран „Домой“» и играй оттуда. Там начнётся новая игра, поэтому перенеси прогресс с помощью кода резервной копии.",
+"Got it":"Понятно",
 "Language":"Язык",
 "Knowledge tree":"Дерево знаний",
 "Field guide":"Полевой справочник",

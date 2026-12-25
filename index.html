@@ -4,6 +4,7 @@
 <meta name="claude:search" content="A small tree identification game set in a New Jersey woodland. The player walks a patch of forest, inspects leaves, bark, seeds and winter buds, names each tree with help from an identification key, and earns XP to grow a knowledge tree that unlocks new clues and harder walks. Illustrated forest scene with trail-sign lettering, plus a field guide that fills in. Also known as a nature quiz, dendrology trainer or skill tree learning game.">
 <meta name="description" content="Learn to identify ten New Jersey trees from photos of their leaves, twigs, bark, seeds and winter buds.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Twig &amp; Tell">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@500;700;800&family=Overpass:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#dfe8c9,#14201a);--card:light-dark(#fbfaf0,#203028);--ink:light-dark(#22301f,#eef0dc);--soft:light-dark(#4f5f45,#b3c2a8);--sign:light-dark(#56341f,#3a2417);--cream:#fff3d3;--blaze:#f2b51d;--line:light-dark(#b9c79d,#3b5143);--good:light-dark(#2d6b34,#8fd08c);--bad:light-dark(#a33a1e,#ff9d7e);
@@ -31,6 +32,7 @@ h1{font-size:36px;font-weight:800}#xp{flex:1 1 230px;font-weight:600}#bar{height
 <main>
 <svg id="scene" role="group" aria-label="A patch of forest. Choose a tree to look at it."></svg>
 <section id="under"><div class="wrap"><p id="msg" aria-live="polite"></p><div id="walks"></div></div></section>
+<aside id="tip" hidden><div class="wrap"><p data-t>On an iPhone or iPad, your progress can be erased after seven days of browsing without a visit here. To avoid that, tap Share, then Add to Home Screen, and play from there. It starts as a new game, so bring your progress over with a backup code.</p><button id="tipb" data-t>Back up or restore</button><button id="tipx" data-t>Got it</button></div></aside>
 
 <style>
 #know{padding-block:clamp(28px,4vw,52px)}#know .wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px 36px;align-items:center}
@@ -52,12 +54,14 @@ footer{padding:22px 0;font-size:15px;color:var(--soft)}footer .wrap{display:flex
 </style>
 <section id="guide"><div class="wrap"><h2 data-t>Field guide</h2><p data-t>Name a tree to fill in its page. Three correct IDs and you know it.</p><div id="cards"></div></div></section>
 </main>
-<footer><div class="wrap"><span id="saved" data-t>Trees vary more than one photo can show, so check the photo links before trusting an ID outdoors. Photos are from iNaturalist, resized.</span><button id="reset" data-t>Start over</button></div></footer>
+<footer><div class="wrap"><span id="saved" data-t>Trees vary more than one photo can show, so check the photo links before trusting an ID outdoors. Photos are from iNaturalist, resized.</span><button id="backup" data-t>Back up or restore</button><button id="reset" data-t>Start over</button></div></footer>
 
 <style>
 dialog{border:0;border-radius:18px;padding:0;width:min(960px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--card);color:var(--ink)}dialog::backdrop{background:#0b150ecc}
 #up{width:min(560px,calc(100vw - 20px))}#ub{padding:18px;display:grid;gap:10px}#ub .k{display:grid;gap:4px;text-align:left;width:100%;padding:12px 14px;font-weight:400;border-color:var(--blaze)}#ub .k:disabled{border-color:var(--line);color:var(--soft)}#ub .k b{font-size:18px}#ub .k small{font-size:14px;font-weight:600}
-#dt,#ut{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--sign);color:var(--cream);padding:10px 18px;position:sticky;top:0;z-index:2}#dt button{background:none;border-color:#fff6}
+#bk{width:min(560px,calc(100vw - 20px))}#bb{padding:18px;display:grid;gap:10px}#bb label{font-weight:700}#bb textarea{font:16px/1.4 ui-monospace,Menlo,monospace;width:100%;height:84px;resize:vertical;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 10px;word-break:break-all}#bb button{justify-self:start}#bb hr{width:100%;border:0;border-top:2px solid var(--line);margin:6px 0}#bb [role=status]{font-weight:600}#bb [role=status]:empty{display:none}
+#tip{background:var(--card)}#tip .wrap{padding-block:14px;display:flex;flex-wrap:wrap;gap:10px}#tip p{flex:1 1 100%}
+#dt,#ut,#bt{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--sign);color:var(--cream);padding:10px 18px;position:sticky;top:0;z-index:2}#dt button,#bt button{background:none;border-color:#fff6}
 #dg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;padding:18px}
 #tabs{display:flex;flex-wrap:wrap;gap:6px}#tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 #pic{background:light-dark(#edf1d8,#17241c);border-radius:12px;margin-block:10px}#pic img{display:block;width:100%;height:340px;object-fit:contain}.by{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere}#pic .by{padding:6px 10px}
@@ -71,6 +75,9 @@ dialog{border:0;border-radius:18px;padding:0;width:min(960px,calc(100vw - 20px))
 </style>
 <dialog id="dlg" aria-labelledby="dh"><div id="dt"><h3 id="dh">What tree is this?</h3><button id="close" data-t>Close</button></div><div id="dg"><div><div id="tabs"></div><div id="pic"></div><p id="note"></p></div><div id="side"></div></div></dialog>
 <dialog id="up" aria-labelledby="uh"><div id="ut"><h3 id="uh"></h3></div><div id="ub"></div></dialog>
+<dialog id="bk" aria-labelledby="bh"><div id="bt"><h3 id="bh" data-t>Back up or restore</h3><button id="bx" data-t>Close</button></div><div id="bb"><p data-t>Your progress is saved in this browser only. Keep this code somewhere safe, then paste it here on any device to get your progress back.</p>
+<label for="code" data-t>Your backup code</label><textarea id="code" readonly spellcheck="false"></textarea><button id="copy" class="go" data-t>Copy code</button><p id="cs" role="status"></p><hr>
+<label for="paste" data-t>Paste a backup code</label><p data-t>It brings back your XP, skills and field guide, and starts a new walk.</p><textarea id="paste" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><button id="restore" data-t>Restore</button><p id="rs" role="status"></p></div></dialog>
 
 <script src="species.js"></script>
 <script src="trees.js"></script>
@@ -197,6 +204,25 @@ $('side').addEventListener('submit',e=>{e.preventDefault();const c=t=>t.toLowerC
 $('close').onclick=shut;$('dlg').addEventListener('click',e=>{if(e.target==$('dlg'))shut()});
 let arm=0;$('reset').onclick=()=>{if(!arm){arm=1;$('reset').textContent=_('Tap again to erase all progress');setTimeout(()=>{arm=0;$('reset').textContent=_('Start over')},4000);return}arm=0;$('reset').textContent=_('Start over');S=fresh(S.run+1);newWalk('sum');all()};
 $('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem(LG,lang)}catch{}words();all()};
+// ---------- backup code ----------
+// TWIG1.<XP, walks, skills and tree counts>.<checksum>. A code can come from anyone, so read() rebuilds the save from known ids only.
+const sum=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt())>>>0;return h.toString(36)};
+const code=()=>{const b=btoa([S.xp,S.walks,S.own.join(),Object.entries(S.m).map(e=>e.join('')).join()].join(';')).replace(/=/g,'');return`TWIG1.${b}.${sum(b)}`};
+const read=t=>{const m=t.replace(/\s/g,'').match(/^TWIG1\.([A-Za-z0-9+/]+)\.([a-z0-9]+)$/);if(!m||sum(m[1])!=m[2])return null;let r;try{r=atob(m[1]).split(';')}catch{return null}
+ const n=/^\d{1,6}$/,[xp,walks,own,c]=r;if(r.length!=4||!n.test(xp)||!n.test(walks))return null;const o=own.split(',');if(!o.includes('leaf')||new Set(o).size!=o.length||!o.every(k=>K.some(x=>x.id==k&&(!x.p||o.includes(x.p)))))return null;
+ const g={};for(const e of c?c.split(','):[]){const i=e.slice(0,2),q=e.slice(2);if(!SP.some(s=>s.id==i)||!n.test(q))return null;g[i]=+q}
+ const s={...fresh(0),xp:+xp,walks:+walks,own:o,m:g};return Math.floor(s.xp/LV)<o.reduce((a,k)=>a+kb[k].c,0)?null:s};
+const lvl=s=>_('Level {l}, {x} XP',{l:Math.floor(s.xp/LV)+1,x:s.xp});let sure='';
+const backup=()=>{sure=$('paste').value=$('cs').textContent=$('rs').textContent='';$('code').value=code();$('bk').showModal()};
+$('backup').onclick=$('tipb').onclick=backup;$('bx').onclick=()=>$('bk').close();$('bk').addEventListener('click',e=>{if(e.target==$('bk'))$('bk').close()});
+$('copy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText($('code').value)}catch{$('code').select();try{ok=document.execCommand('copy')}catch{ok=0}}$('cs').textContent=ok?_('Copied.'):_('Couldn’t copy it for you. Select the code and copy it yourself.')};
+$('paste').oninput=()=>{sure=$('rs').textContent=''};
+$('restore').onclick=()=>{const t=$('paste').value,s=read(t);if(!s){$('rs').textContent=_('That code doesn’t work. Check that you copied all of it.');return}
+ if(S.xp&&sure!=t){sure=t;$('rs').textContent=_('This replaces your current game ({a}) with the backup ({b}). Tap Restore again to go ahead.',{a:lvl(S),b:lvl(s)});return}
+ S={...s,run:S.run+1};newWalk('sum');all();sure=$('paste').value='';$('code').value=code();$('rs').textContent=_('Progress restored: {x}.',{x:lvl(S)})};
+// iPhone and iPad browsers can erase saves. navigator.standalone is false there, and true once opened from the Home Screen.
+const TIP='ten-trees-tip';try{$('tip').hidden=navigator.standalone!==false||!navigator.maxTouchPoints||!!window.claude||!!localStorage.getItem(TIP)}catch{}
+$('tipx').onclick=()=>{$('tip').hidden=true;try{localStorage.setItem(TIP,'1')}catch{}};
 let was=innerWidth;addEventListener('resize',()=>{if(innerWidth!=was){was=innerWidth;scene();know()}});
 words();all();
 // ---------- progress across devices ----------

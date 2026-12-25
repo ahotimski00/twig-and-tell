@@ -1,6 +1,20 @@
 // ---------- Spanish ----------
 // Same layout as pl.js.
 const ES={ui:{
+"Back up or restore":"Copia de seguridad",
+"Your progress is saved in this browser only. Keep this code somewhere safe, then paste it here on any device to get your progress back.":"Tu progreso se guarda solo en este navegador. Guarda este código en un lugar seguro y pégalo aquí en cualquier dispositivo para recuperar tu progreso.",
+"Your backup code":"Tu código de copia de seguridad",
+"Copy code":"Copiar código",
+"Copied.":"Copiado.",
+"Couldn’t copy it for you. Select the code and copy it yourself.":"No se pudo copiar. Selecciona el código y cópialo tú.",
+"Paste a backup code":"Pega un código de copia de seguridad",
+"It brings back your XP, skills and field guide, and starts a new walk.":"Recupera tu XP, tus habilidades y la guía de campo, y empieza un paseo nuevo.",
+"Restore":"Restaurar",
+"That code doesn’t work. Check that you copied all of it.":"Ese código no funciona. Comprueba que lo copiaste entero.",
+"This replaces your current game ({a}) with the backup ({b}). Tap Restore again to go ahead.":"Esto reemplaza tu partida actual ({a}) por la copia ({b}). Toca Restaurar otra vez para continuar.",
+"Progress restored: {x}.":"Progreso recuperado: {x}.",
+"On an iPhone or iPad, your progress can be erased after seven days of browsing without a visit here. To avoid that, tap Share, then Add to Home Screen, and play from there. It starts as a new game, so bring your progress over with a backup code.":"En un iPhone o iPad, tu progreso puede borrarse tras siete días de navegación sin entrar aquí. Para evitarlo, toca Compartir, luego Agregar a inicio, y juega desde ahí. Empieza como una partida nueva, así que lleva tu progreso con un código de copia de seguridad.",
+"Got it":"Entendido",
 "Language":"Idioma",
 "Knowledge tree":"Árbol del conocimiento",
 "Field guide":"Guía de campo",
