@@ -9,7 +9,7 @@ A small browser game for learning to identify trees. Walk a patch of New Jersey 
 - Each walk has six trees to name. Use the clues to narrow the list down, or name the tree from memory for more XP.
 - XP earns knowledge points, which open new clues and new walks on the knowledge tree, such as bark only and winter woods.
 - Trees you name fill in a field guide with photos, wildlife notes and wood uses.
-- Ten species so far: white oak, northern red oak, red maple, sweetgum, tulip tree, American beech, sassafras, eastern white pine, shagbark hickory, American sycamore.
+- Twenty species so far: white oak, northern red oak, red maple, sweetgum, tulip tree, American beech, sassafras, eastern white pine, shagbark hickory, American sycamore, sugar maple, flowering dogwood, white ash, black walnut, black cherry, river birch, American holly, pitch pine, eastern hemlock, eastern redcedar.
 - Available in English, Spanish, Polish and Russian. It works on phones, tablets and computers.
 
 Progress is saved in your browser on the device you play on. To move it to another device or keep it safe, use **Back up or restore** at the bottom of the page to get a code you can paste in later.

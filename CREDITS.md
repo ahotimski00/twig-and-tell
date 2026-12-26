@@ -52,3 +52,46 @@ All photos come from [iNaturalist](https://www.inaturalist.org) and have been re
 | American sycamore | bark | Jay Brasher | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/106135792) |
 | American sycamore | seed or fruit | jonsense | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/335409799) |
 | American sycamore | winter bud | Val | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/68579463) |
+| Sugar maple | leaf | Loïc Mathieu | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/290555341) |
+| Sugar maple | twig | Frog The Kermit | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/231501068) |
+| Sugar maple | bark | Sandy Wolkenberg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/15057670) |
+| Sugar maple | seed or fruit | M. Whitson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/175988525) |
+| Sugar maple | winter bud | John Baur | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/10531392) |
+| Flowering dogwood | leaf | M. Whitson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/225641482) |
+| Flowering dogwood | twig | M. Whitson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/225641482) |
+| Flowering dogwood | bark | Sarah Johnson | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/74931585) |
+| Flowering dogwood | seed or fruit | Ben Mowbray | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/185586780) |
+| Flowering dogwood | winter bud | Sandy Wolkenberg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/40255138) |
+| White ash | leaf | woody832 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/166119404) |
+| White ash | twig | not required | No rights reserved | [photo](https://www.inaturalist.org/observations/257349934) |
+| White ash | bark | Wendelyn Bolles | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/121420867) |
+| White ash | seed or fruit | Wendelyn Bolles | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/121420867) |
+| White ash | winter bud | W Rao | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/150632768) |
+| Black walnut | leaf | Andrew Murray | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/381338908) |
+| Black walnut | twig | Douglas Goldman | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [photo](https://www.inaturalist.org/observations/342409077) |
+| Black walnut | bark | Sandy Wolkenberg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/198021119) |
+| Black walnut | seed or fruit | Sandy Wolkenberg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/187404569) |
+| Black walnut | winter bud | Loïc Mathieu | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/200957788) |
+| Black cherry | leaf | John Baur | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/12489006) |
+| Black cherry | twig | chrischalfant | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/302003093) |
+| Black cherry | bark | Loïc Mathieu | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/201204469) |
+| Black cherry | seed or fruit | Sandy Wolkenberg | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/90837784) |
+| Black cherry | winter bud | W Rao | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/190950046) |
+| River birch | leaf | Annika Lindqvist | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/78003192) |
+| River birch | twig | Dean S | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/295443566) |
+| River birch | bark | Val | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/8759197) |
+| River birch | seed or fruit | Lauren McLaurin | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/289489283) |
+| River birch | winter bud | jonsense | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/337886529) |
+| American holly | leaf | James Weaver | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/253567093) |
+| American holly | twig | James Weaver | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/256680032) |
+| American holly | bark | Qadry Anthony | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/256795729) |
+| American holly | seed or fruit | mfeaver | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/36548280) |
+| Pitch pine | leaf | not required | No rights reserved | [photo](https://www.inaturalist.org/observations/143911018) |
+| Pitch pine | bark | John Baur | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/10399502) |
+| Pitch pine | seed or fruit | Tyler Ekholm | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/207482246) |
+| Eastern hemlock | leaf | not required | No rights reserved | [photo](https://www.inaturalist.org/observations/38236690) |
+| Eastern hemlock | bark | John Baur | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/10552720) |
+| Eastern hemlock | seed or fruit | Lexi Destria | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/382235500) |
+| Eastern redcedar | leaf | W Rao | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/191321569) |
+| Eastern redcedar | bark | Laura Clark | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/199933703) |
+| Eastern redcedar | seed or fruit | Linda Jo Conn | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [photo](https://www.inaturalist.org/observations/317315878) |

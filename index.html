@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Twig &amp; Tell</title>
 <meta name="claude:search" content="A small tree identification game set in a New Jersey woodland. The player walks a patch of forest, inspects leaves, bark, seeds and winter buds, names each tree with help from an identification key, and earns XP to grow a knowledge tree that unlocks new clues and harder walks. Illustrated forest scene with trail-sign lettering, plus a field guide that fills in. Also known as a nature quiz, dendrology trainer or skill tree learning game.">
-<meta name="description" content="Learn to identify ten New Jersey trees from photos of their leaves, twigs, bark, seeds and winter buds.">
+<meta name="description" content="Learn to identify New Jersey trees from photos of their leaves, twigs, bark, seeds and winter buds.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Twig &amp; Tell">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=National+Park:wght@500;700;800&family=Overpass:wght@400;600;700&display=swap">
@@ -42,7 +42,7 @@ h1{font-size:36px;font-weight:800}#xp{flex:1 1 230px;font-weight:600}#bar{height
 #kd{background:var(--card);border-radius:14px;padding:22px;display:grid;gap:12px;justify-items:start}
 @media(max-width:760px){#know .wrap{grid-template-columns:minmax(0,1fr)}#kt{height:480px}#kt button{font-size:14px}}
 @media(max-width:350px){#kt button{font-size:12.5px;padding-inline:1px}}
-@media(max-width:640px){:lang(ru) #kt button{font-size:12.5px;padding-inline:0}}@media(max-width:350px){:lang(ru) #kt button{font-size:11px}#close{padding-inline:6px;font-size:14px;flex:none}}
+@media(max-width:640px){:lang(ru) #kt button{font-size:12.5px;padding-inline:0}}@media(max-width:350px){:lang(ru) #kt button{font-size:11px}#close{padding-inline:6px;font-size:14px}}#close{flex:none}
 </style>
 <section id="know"><div class="wrap"><div><h2 data-t>Knowledge tree</h2><p id="pts"></p><div id="kt"></div></div><div id="kd" aria-live="polite"></div></div></section>
 
@@ -103,7 +103,7 @@ function words(){document.documentElement.lang=lang;$('lang').value=lang;$('scen
 // ---------- photos ----------
 // The source page names the tree, so link it only once the tree is named.
 const pic=(s,c,named)=>{const w=s.id+'-'+(c=='seed'?'fruit':c),k=PHOTOS[w]?w:s.id+'-leaf',[by,url]=PHOTOS[k];return`<img src="photos/${k}.jpg" alt="${_('Clue photo: {x}',{x:_(CL[c][0])})}" loading="lazy"><small class="by">${_('Photo')}: ${named?`<a href="${url}" target="_blank" rel="noopener">${by}</a>`:by}</small>`};
-const twigNote=s=>!s.tw?_('Needles grow in bundles, so this clue doesn’t apply.'):s.tw=='opp'?_('Leaves, buds and side branches come in pairs, straight across from each other. Few local trees do this, mainly maples, ashes and dogwoods.'):_('Leaves, buds and side branches take turns: one on this side, then one on that side.');
+const twigNote=s=>!s.tw?_('This clue is for broad leaves, so it doesn’t apply to a tree with needles or scales.'):s.tw=='opp'?_('Leaves, buds and side branches come in pairs, straight across from each other. Few local trees do this, mainly maples, ashes and dogwoods.'):_('Leaves, buds and side branches take turns: one on this side, then one on that side.');
 // ---------- knowledge tree ----------
 const K=[
 {id:'leaf',n:'Leaf shape',x:50,y:91,c:0,d:'Look at lobes, edges and veins. You start the game with this one.'},
@@ -120,9 +120,11 @@ const kb=Object.fromEntries(K.map(k=>[k.id,k]));
 const WALKS=[['sum','Summer walk',null,1],['mem','Name recall','mem',1.5],['bonly','Bark only','bonly',1.5],['wint','Winter woods','wint',2]];
 const LV=60;
 const KEY=[
-{k:'type',q:'What kind of leaf?',s:'leaf',o:[['needle','Needles'],['simple','One blade'],['compound','Several leaflets']],t:s=>[s.type]},
+{k:'type',q:'What kind of leaf?',s:'leaf',o:[['needle','Needles or scales'],['simple','One blade'],['compound','Several leaflets']],t:s=>[s.type]},
 {k:'lobe',q:'Does the edge go in and out in lobes?',s:'leaf',o:[['yes','Lobed'],['no','Not lobed']],t:s=>s.lobe},
 {k:'tip',q:'If lobed, how do the lobes end?',s:'leaf',o:[['round','Rounded'],['point','Pointed']],t:s=>s.tip},
+{k:'edge',q:'If not lobed, what is the edge like?',s:'leaf',o:[['smooth','Smooth edge'],['tooth','Toothed'],['spine','Sharp spines']],t:s=>s.edge},
+{k:'nd',q:'If needles, how do they grow?',s:'leaf',o:[['bundle','In bundles'],['flat','Flat, in rows'],['scale','Tiny scales']],t:s=>s.nd},
 {k:'vein',q:'Where do the big veins start?',s:'leaf',o:[['mid','Along a center line'],['fan','Fan out from the base']],t:s=>s.vein},
 {k:'tw',q:'How do the leaves sit on the twig?',s:'twig',o:[['opp','In pairs'],['alt','Taking turns']],t:s=>[s.tw]},
 {k:'bk',q:'What is the bark like?',s:'bark',o:[['smooth','Smooth'],['ridged','Ridged or blocky'],['shaggy','Curling strips'],['peel','Peeling to pale']],t:s=>s.bk}];
@@ -147,7 +149,7 @@ function scene(){const sm=small(),H=sm?640:560,W=sm?600:Math.round(innerWidth/Ma
  if(sm)$('scene').style.height='auto';else $('scene').style.height='';
  let fl='';for(let i=0;i<(sm?26:60);i++){const x=r()*W,y=H*.78+r()*H*.22;fl+=wi?`<ellipse cx="${x}" cy="${y}" rx="${10+r()*26}" ry="3" fill="#b9cbd3"/>`:`<path d="M${x} ${y}q-9 -14 -15 -13M${x} ${y}q-1 -17 2 -23M${x} ${y}q9 -13 16 -11" stroke="${r()>.5?'#8fae52':'#486b31'}" stroke-width="3" fill="none" stroke-linecap="round"/>`}
  $('scene').innerHTML=`<defs><linearGradient id="sk" x2="0" y2="1"><stop stop-color="${wi?'#9fb4c4':'var(--sky2)'}"/><stop offset=".7" stop-color="${wi?'#e9e4dc':'var(--sky1)'}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#sk)"/>`+hill(H*.42,60,wi?'#bccad2':'var(--h1)',[1,.5,.8])+hill(H*.52,46,wi?'#a3b4bd':'var(--h2)',[.6,1,.4])+far+hill(H*.62,24,wi?'#dfe7ea':'var(--floor)',[1,.4])+hill(H*.8,16,wi?'#eef3f4':'var(--floor2)',[.5,1])+fl+
- order.map(i=>{const o=w.t[i],s=by[o.id],[x,y,k]=pos[i],tag=o.done?tx(s,'s'):'?',tw=o.done?tag.length*(sm?12.4:11.6)+26:46,fs=sm?23:21,cx=Math.max(tw/2+4,Math.min(W-tw/2-4,x));return`<g class="t" data-i="${i}" tabindex="0" role="button" aria-label="${o.done?_('{x}, named',{x:tx(s,'n')}):_('Unknown tree {n}',{n:i+1})}">${treeArt(s,x,y,sm?k*.72:k,wi)}<g class="tag"><rect x="${cx-tw/2}" y="${y-62}" width="${tw}" height="40" rx="7" fill="${o.done?'#56341f':'#f2b51d'}" stroke="#fff3d3" stroke-width="2"/><text x="${cx}" y="${y-34.5}" text-anchor="middle" font-family="National Park,Overpass,sans-serif" font-weight="700" font-size="${fs}" fill="${o.done?'#fff3d3':'#2a1a08'}">${tag}</text></g></g>`}).join('')}
+ order.map(i=>{const o=w.t[i],s=by[o.id],[x,y,k]=pos[i],tag=o.done?tx(s,'s'):'?',tw=o.done?tag.length*(sm?12.4:11.6)*(lang=='ru'?1.12:1)+26:46,fs=sm?23:21,cx=Math.max(tw/2+4,Math.min(W-tw/2-4,x));return`<g class="t" data-i="${i}" tabindex="0" role="button" aria-label="${o.done?_('{x}, named',{x:tx(s,'n')}):_('Unknown tree {n}',{n:i+1})}">${treeArt(s,x,y,sm?k*.72:k,wi)}<g class="tag"><rect x="${cx-tw/2}" y="${y-62}" width="${tw}" height="40" rx="7" fill="${o.done?'#56341f':'#f2b51d'}" stroke="#fff3d3" stroke-width="2"/><text x="${cx}" y="${y-34.5}" text-anchor="middle" font-family="National Park,Overpass,sans-serif" font-weight="700" font-size="${fs}" fill="${o.done?'#fff3d3':'#2a1a08'}">${tag}</text></g></g>`}).join('')}
 // ---------- page ----------
 let sel='twig';
 function top(){const p=pts(),lv=Math.floor(S.xp/LV)+1;$('xpt').textContent=_('Level {l}, {x} XP',{l:lv,x:S.xp})+(p?_(' · {n} knowledge point to spend| · {n} knowledge points to spend',{n:p}):'');$('bar').firstChild.style.width=S.xp%LV/LV*100+'%';
@@ -175,10 +177,10 @@ function look(){const o=S.walk.t[cur],s=by[o.id],cs=o.done?[...new Set([...clues
  $('side').innerHTML=`<p id="say" role="status">${say}</p>`+(typed?`<h3>${_('Type its name')}</h3><p>${_('{x} XP on the first try.',{x:Math.round(20*m)})}</p><form id="typed"><input id="nm" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${_('Tree name')}"><button class="go">${_('Check')}</button></form>`:
  `${qs.length?`<h3>${_('Narrow it down')}</h3><p style="margin-bottom:8px;font-size:15px">${_('Optional. Skip this and name it from memory for more XP.')}</p>`:''}${qs.map(q=>`<div class="q"><span>${_(q.q)}</span>${q.o.map(([v,t])=>`<button data-q="${q.k}" data-v="${v}" aria-pressed="${ans[q.k]==v}">${_(t)}</button>`).join('')}</div>`).join('')}<h3 style="margin-top:12px">${_('Name it')}</h3>${ok.length?'':`<p>${_('Nothing fits all of those answers. Change one and look again.')}</p>`}<div id="names">${SP.map(x=>`<button data-n="${x.id}" class="${o.bad.includes(x.id)?'x':fits(x)?'':'out'}" ${o.bad.includes(x.id)?'disabled':''}>${tx(x,'n')}${used&&ok.length<=4&&fits(x)&&cs.includes('leaf')?`<small>${tx(x,'tell')}</small>`:''}</button>`).join('')}</div>`)}
 function guess(id){const o=S.walk.t[cur],s=by[o.id],W=S.walk,m=WALKS.find(w=>w[0]==W.kind)[3];
- if(id==s.id){const first=!cnt(s.id),base=o.bad.length?6:o.key?12:20,g=Math.round(base*m)+(first?10:0);o.done=1;if(!o.bad.length||first)S.m[s.id]=cnt(s.id)+1;won={t:`+${g} XP`+(first?_(', including 10 for a new tree'):!o.bad.length&&!o.key?_(', from memory'):'')};award(g);return}
- if(!id){say=_('That isn’t one of the ten. Check the spelling, or look again.');return look()}
+ if(id==s.id){const first=!cnt(s.id),g=o.bad.length?0:Math.round((o.key?12:20)*m)+(first?10:0);o.done=1;if(!o.bad.length||first)S.m[s.id]=cnt(s.id)+1;won={t:o.bad.length?_('That’s it. No XP for this tree after a wrong guess.'):`+${g} XP`+(first?_(', including 10 for a new tree'):!o.key?_(', from memory'):'')};award(g);return}
+ if(!id){say=_('That isn’t one of the trees here. Check the spelling, or look again.');return look()}
  if(!o.bad.includes(id))o.bad.push(id);const x=by[id],cl=clues()[0];
- if(o.bad.length>2){o.done=1;won={t:_('This one is {x}. +2 XP for looking.',{x:mid(s)})};award(2);return}
+ if(o.bad.length>2){o.done=1;won={t:_('This one is {x}. No XP for this tree.',{x:mid(s)})};award(0);return}
  say=_('Not {x}. On that one, look for: {y}',{x:mid(x),y:CL[cl][1](x)});save();look()}
 function award(g){const W=S.walk,b=pts();S.xp+=g;W.gain+=g;if(!W.over&&W.t.every(t=>t.done)){W.over=1;S.walks++;S.xp+=15;W.gain+=15;won.t+=_(' · +15 for finishing the walk')}if(pts()>b){won.t+=_(' · New knowledge point!');up=+(S.own.length<K.length)}save();look();all();$('dlg').scrollTop=0}
 // ---------- level up ----------
