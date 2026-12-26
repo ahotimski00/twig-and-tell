@@ -97,7 +97,7 @@ const RU={ui:{
 "Wood.":"Древесина.",
 "Bark.":"Кора.",
 "Seeds.":"Семена.",
-"You know this one":"Это дерево ты знаешь",
+"Right first time: {p}% ({a} of {b})":"С первого раза: {p}% ({a} из {b})","You know this one":"Это дерево ты знаешь",
 "{x} of 3":"{x} из 3",
 "Not named yet":"Ещё не названо",
 "Remember it by:":"Как запомнить:",

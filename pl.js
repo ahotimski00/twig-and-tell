@@ -54,7 +54,7 @@ const PL={ui:{
 'Costs {n} point. You have {p}.|Costs {n} points. You have {p}.':'Kosztuje {n} punkt. Masz: {p}.|Kosztuje {n} punkty. Masz: {p}.|Kosztuje {n} punktów. Masz: {p}.',
 'Learn {x} first.':'Najpierw odblokuj: {x}.',
 'See more photos on iNaturalist':'Zobacz więcej zdjęć na iNaturalist','Wildlife.':'Zwierzęta.','Wood.':'Drewno.','Bark.':'Kora.','Seeds.':'Nasiona.',
-'You know this one':'To drzewo już znasz','{x} of 3':'{x} z 3','Not named yet':'Jeszcze nienazwane',
+'Right first time: {p}% ({a} of {b})':'Za pierwszym razem: {p}% ({a} z {b})','You know this one':'To drzewo już znasz','{x} of 3':'{x} z 3','Not named yet':'Jeszcze nienazwane',
 'Remember it by:':'Znak rozpoznawczy:','Next tree':'Następne drzewo','Back to the woods':'Wróć do lasu',
 'Type its name':'Wpisz nazwę','{x} XP on the first try.':'{x} XP za pierwszym razem.','Tree name':'Nazwa drzewa','Check':'Sprawdź',
 'Clear answers':'Wyczyść odpowiedzi','Narrow it down':'Zawęź wybór','Optional. Skip this and name it from memory for more XP.':'Nieobowiązkowe. Pomiń to i nazwij drzewo z pamięci, aby dostać więcej XP.',

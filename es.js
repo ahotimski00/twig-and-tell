@@ -97,7 +97,7 @@ const ES={ui:{
 "Wood.":"Madera.",
 "Bark.":"Corteza.",
 "Seeds.":"Semillas.",
-"You know this one":"Ya conoces este árbol",
+"Right first time: {p}% ({a} of {b})":"A la primera: {p} % ({a} de {b})","You know this one":"Ya conoces este árbol",
 "{x} of 3":"{x} de 3",
 "Not named yet":"Aún sin nombrar",
 "Remember it by:":"Para recordarlo:",
