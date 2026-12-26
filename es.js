@@ -107,7 +107,7 @@ const ES={ui:{
 "{x} XP on the first try.":"{x} XP al primer intento.",
 "Tree name":"Nombre del árbol",
 "Check":"Comprobar",
-"Narrow it down":"Reduce las opciones",
+"Clear answers":"Borrar respuestas","Narrow it down":"Reduce las opciones",
 "Optional. Skip this and name it from memory for more XP.":"Opcional. Sáltate esto y nómbralo de memoria para ganar más XP.",
 "Name it":"Nómbralo",
 "Nothing fits all of those answers. Change one and look again.":"Nada encaja con todas esas respuestas. Cambia una y vuelve a mirar.",

@@ -66,7 +66,7 @@ dialog{border:0;border-radius:18px;padding:0;width:min(960px,calc(100vw - 20px))
 #tabs{display:flex;flex-wrap:wrap;gap:6px}#tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 #pic{background:light-dark(#edf1d8,#17241c);border-radius:12px;margin-block:10px}#pic img{display:block;width:100%;height:340px;object-fit:contain}.by{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere}#pic .by{padding:6px 10px}
 .q{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}.q span{flex:0 0 100%;font-size:15px;color:var(--soft)}.q button{padding:5px 12px;font-size:15px}.q button[aria-pressed=true]{background:#2f7038;border-color:#2f7038;color:#fff}
-#names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}#names button{text-align:left;line-height:1.2}#names small{display:block;font-weight:400;font-size:14px;color:var(--soft)}#names .out,#names .x{text-decoration:line-through;opacity:.38}
+#names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}#names button{text-align:left;line-height:1.2}#names small{display:block;font-weight:400;font-size:14px;color:var(--soft)}#names .x{text-decoration:line-through;opacity:.38}#names .out{display:none}.nar{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}#nar::after{content:' +'}#nar[aria-expanded=true]::after{content:' \2212'}
 #say{border-radius:10px;font-weight:600;margin-bottom:10px;color:var(--bad)}#say:empty{display:none}
 #res{display:grid;gap:12px;justify-items:start}#res .big{color:var(--good);font-weight:700}
 #typed{display:flex;gap:8px}#typed input{flex:1;min-height:46px;border:2px solid var(--line);border-radius:9px;background:var(--bg);padding:6px 12px}
@@ -119,14 +119,15 @@ const K=[
 const kb=Object.fromEntries(K.map(k=>[k.id,k]));
 const WALKS=[['sum','Summer walk',null,1],['mem','Name recall','mem',1.5],['bonly','Bark only','bonly',1.5],['wint','Winter woods','wint',2]];
 const LV=60;
+// s: the clue tab a question belongs to. w: whether it applies, given the answers so far.
 const KEY=[
 {k:'type',q:'What kind of leaf?',s:'leaf',o:[['needle','Needles or scales'],['simple','One blade'],['compound','Several leaflets']],t:s=>[s.type]},
-{k:'lobe',q:'Does the edge go in and out in lobes?',s:'leaf',o:[['yes','Lobed'],['no','Not lobed']],t:s=>s.lobe},
-{k:'tip',q:'If lobed, how do the lobes end?',s:'leaf',o:[['round','Rounded'],['point','Pointed']],t:s=>s.tip},
-{k:'edge',q:'If not lobed, what is the edge like?',s:'leaf',o:[['smooth','Smooth edge'],['tooth','Toothed'],['spine','Sharp spines']],t:s=>s.edge},
-{k:'nd',q:'If needles, how do they grow?',s:'leaf',o:[['bundle','In bundles'],['flat','Flat, in rows'],['scale','Tiny scales']],t:s=>s.nd},
-{k:'vein',q:'Where do the big veins start?',s:'leaf',o:[['mid','Along a center line'],['fan','Fan out from the base']],t:s=>s.vein},
-{k:'tw',q:'How do the leaves sit on the twig?',s:'twig',o:[['opp','In pairs'],['alt','Taking turns']],t:s=>[s.tw]},
+{k:'lobe',w:a=>a.type=='simple',q:'Does the edge go in and out in lobes?',s:'leaf',o:[['yes','Lobed'],['no','Not lobed']],t:s=>s.lobe},
+{k:'tip',w:a=>a.lobe=='yes',q:'If lobed, how do the lobes end?',s:'leaf',o:[['round','Rounded'],['point','Pointed']],t:s=>s.tip},
+{k:'edge',w:a=>a.lobe=='no'||a.type=='compound',q:'If not lobed, what is the edge like?',s:'leaf',o:[['smooth','Smooth edge'],['tooth','Toothed'],['spine','Sharp spines']],t:s=>s.edge},
+{k:'nd',w:a=>a.type=='needle',q:'If needles, how do they grow?',s:'leaf',o:[['bundle','In bundles'],['flat','Flat, in rows'],['scale','Tiny scales']],t:s=>s.nd},
+{k:'vein',w:a=>a.type=='simple',q:'Where do the big veins start?',s:'leaf',o:[['mid','Along a center line'],['fan','Fan out from the base']],t:s=>s.vein},
+{k:'tw',w:a=>a.type!='needle',q:'How do the leaves sit on the twig?',s:'twig',o:[['opp','In pairs'],['alt','Taking turns']],t:s=>[s.tw]},
 {k:'bk',q:'What is the bark like?',s:'bark',o:[['smooth','Smooth'],['ridged','Ridged or blocky'],['shaggy','Curling strips'],['peel','Peeling to pale']],t:s=>s.bk}];
 // ---------- state ----------
 const fresh=run=>({v:1,run,xp:0,own:['leaf'],m:{},walks:0,walk:null});
@@ -167,15 +168,16 @@ const all=()=>{top();scene();know();guide()};
 let cur=-1,tab,ans={},say='',won=null;
 const clues=()=>{const k=S.walk.kind;if(k=='bonly')return['bark'];if(k=='wint')return['bud','seed'].concat(has('bark')?['bark']:[]);return['leaf'].concat(['twig','bark','seed'].filter(has))};
 const CL={leaf:['Leaf',s=>tx(s,'leaf')],twig:['Twig',twigNote],bark:['Bark',s=>tx(s,'bark')],seed:['Seeds',s=>tx(s,'seed')],bud:['Buds',s=>tx(s,'bud')]};
+const asks=q=>!q.w||q.w(ans);let nar=false;
 const fits=s=>KEY.every(q=>!ans[q.k]||q.t(s).includes(ans[q.k]));
 function open(i){cur=i;ans={};say='';won=null;tab=clues()[0];look();$('dlg').showModal();$('dlg').scrollTop=0}
 function look(){const o=S.walk.t[cur],s=by[o.id],cs=o.done?[...new Set([...clues(),'leaf'])]:clues();if(!cs.includes(tab))tab=cs[0];
  $('dh').textContent=o.done?tx(s,'n'):_('What tree is this?');
  $('tabs').innerHTML=cs.map(c=>`<button data-c="${c}" aria-pressed="${c==tab}">${_(CL[c][0])}</button>`).join('');$('pic').innerHTML=pic(s,tab,o.done);$('note').textContent=CL[tab][1](s);
  if(o.done){$('side').innerHTML=`<div id="res">${won!=null?`<p class="big">${won.t}</p>`:''}<h2>${tx(s,'n')}</h2>${has('latin')?`<p><i>${s.l}</i></p>`:''}<p><b>${_('Remember it by:')}</b> ${low(tx(s,'tell'))}.</p>${facts(s)}<p>${photo(s)}</p><button class="go" id="next">${S.walk.t.some(t=>!t.done)?_('Next tree'):_('Back to the woods')}</button></div>`;return}
- const typed=S.walk.kind=='mem',qs=typed?[]:KEY.filter(q=>cs.includes(q.s)),used=Object.keys(ans).length,ok=SP.filter(fits),m=WALKS.find(w=>w[0]==S.walk.kind)[3];
+ const typed=S.walk.kind=='mem',qs=typed?[]:KEY.filter(q=>q.s==tab&&asks(q)),used=Object.keys(ans).length,ok=SP.filter(fits),m=WALKS.find(w=>w[0]==S.walk.kind)[3];
  $('side').innerHTML=`<p id="say" role="status">${say}</p>`+(typed?`<h3>${_('Type its name')}</h3><p>${_('{x} XP on the first try.',{x:Math.round(20*m)})}</p><form id="typed"><input id="nm" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${_('Tree name')}"><button class="go">${_('Check')}</button></form>`:
- `${qs.length?`<h3>${_('Narrow it down')}</h3><p style="margin-bottom:8px;font-size:15px">${_('Optional. Skip this and name it from memory for more XP.')}</p>`:''}${qs.map(q=>`<div class="q"><span>${_(q.q)}</span>${q.o.map(([v,t])=>`<button data-q="${q.k}" data-v="${v}" aria-pressed="${ans[q.k]==v}">${_(t)}</button>`).join('')}</div>`).join('')}<h3 style="margin-top:12px">${_('Name it')}</h3>${ok.length?'':`<p>${_('Nothing fits all of those answers. Change one and look again.')}</p>`}<div id="names">${SP.map(x=>`<button data-n="${x.id}" class="${o.bad.includes(x.id)?'x':fits(x)?'':'out'}" ${o.bad.includes(x.id)?'disabled':''}>${tx(x,'n')}${used&&ok.length<=4&&fits(x)&&cs.includes('leaf')?`<small>${tx(x,'tell')}</small>`:''}</button>`).join('')}</div>`)}
+ `<div class="nar">${qs.length?`<button id="nar" aria-expanded="${nar}">${_('Narrow it down')}</button>`:''}${used?`<button id="clr">${_('Clear answers')}</button>`:''}</div>${qs.length&&nar?`<p style="margin-bottom:8px;font-size:15px">${_('Optional. Skip this and name it from memory for more XP.')}</p>`:''}${(nar?qs:[]).map(q=>`<div class="q"><span>${_(q.q)}</span>${q.o.map(([v,t])=>`<button data-q="${q.k}" data-v="${v}" aria-pressed="${ans[q.k]==v}">${_(t)}</button>`).join('')}</div>`).join('')}<h3>${_('Name it')}</h3>${ok.length?'':`<p>${_('Nothing fits all of those answers. Change one and look again.')}</p>`}<div id="names">${SP.map(x=>`<button data-n="${x.id}" class="${o.bad.includes(x.id)?'x':fits(x)?'':'out'}" ${o.bad.includes(x.id)?'disabled':''}>${tx(x,'n')}${used&&ok.length<=4&&fits(x)&&cs.includes('leaf')?`<small>${tx(x,'tell')}</small>`:''}</button>`).join('')}</div>`)}
 function guess(id){const o=S.walk.t[cur],s=by[o.id],W=S.walk,m=WALKS.find(w=>w[0]==W.kind)[3];
  if(id==s.id){const first=!cnt(s.id),g=o.bad.length?0:Math.round((o.key?12:20)*m)+(first?10:0);o.done=1;if(!o.bad.length||first)S.m[s.id]=cnt(s.id)+1;won={t:o.bad.length?_('That’s it. No XP for this tree after a wrong guess.'):`+${g} XP`+(first?_(', including 10 for a new tree'):!o.key?_(', from memory'):'')};award(g);return}
  if(!id){say=_('That isn’t one of the trees here. Check the spelling, or look again.');return look()}
@@ -201,7 +203,7 @@ $('walks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('kt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;know();$('kt').querySelector(`[data-k=${sel}]`).focus({preventScroll:true})}});
 $('kd').addEventListener('click',e=>{if(e.target.id=='buy')learn(sel)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const n=$('nm')?.value;tab=b.dataset.c;look();if(n)$('nm').value=n}});
-$('side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){const{q,v}=b.dataset;if(ans[q]==v)delete ans[q];else ans[q]=v;S.walk.t[cur].key=1;save();look();$('side').querySelector(`[data-q=${q}][data-v=${v}]`).focus({preventScroll:true})}else if(b.dataset.n)guess(b.dataset.n);else if(b.id=='next'){const i=S.walk.t.findIndex(t=>!t.done);if(up){go=i;shut()}else{shut();if(i>=0)open(i)}}});
+$('side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){const{q,v}=b.dataset;if(ans[q]==v)delete ans[q];else ans[q]=v;for(const x of KEY)if(!asks(x))delete ans[x.k];S.walk.t[cur].key=1;save();look();$('side').querySelector(`[data-q=${q}][data-v=${v}]`).focus({preventScroll:true})}else if(b.id=='nar'){nar=!nar;look();$('nar').focus({preventScroll:true})}else if(b.id=='clr'){ans={};look();$('nar')?.focus({preventScroll:true})}else if(b.dataset.n)guess(b.dataset.n);else if(b.id=='next'){const i=S.walk.t.findIndex(t=>!t.done);if(up){go=i;shut()}else{shut();if(i>=0)open(i)}}});
 $('side').addEventListener('submit',e=>{e.preventDefault();const c=t=>t.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[^\p{L}]/gu,''),v=c($('nm').value);if(!v)return;const s=SP.find(s=>[s.n,...s.al,s.l,...Object.values(LANGS).flatMap(L=>[L.sp[s.id].n,L.sp[s.id].s,...L.sp[s.id].al])].some(n=>c(n)==v));guess(s&&s.id);$('nm')?.focus()});
 $('close').onclick=shut;$('dlg').addEventListener('click',e=>{if(e.target==$('dlg'))shut()});
 let arm=0;$('reset').onclick=()=>{if(!arm){arm=1;$('reset').textContent=_('Tap again to erase all progress');setTimeout(()=>{arm=0;$('reset').textContent=_('Start over')},4000);return}arm=0;$('reset').textContent=_('Start over');S=fresh(S.run+1);newWalk('sum');all()};

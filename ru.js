@@ -107,7 +107,7 @@ const RU={ui:{
 "{x} XP on the first try.":"{x} XP с первой попытки.",
 "Tree name":"Название дерева",
 "Check":"Проверить",
-"Narrow it down":"Сузить выбор",
+"Clear answers":"Сбросить ответы","Narrow it down":"Сузить выбор",
 "Optional. Skip this and name it from memory for more XP.":"Необязательно. Пропусти это и назови дерево по памяти, чтобы получить больше XP.",
 "Name it":"Назови его",
 "Nothing fits all of those answers. Change one and look again.":"Ничего не подходит ко всем этим ответам. Измени один и посмотри ещё раз.",

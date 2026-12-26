@@ -57,7 +57,7 @@ const PL={ui:{
 'You know this one':'To drzewo już znasz','{x} of 3':'{x} z 3','Not named yet':'Jeszcze nienazwane',
 'Remember it by:':'Znak rozpoznawczy:','Next tree':'Następne drzewo','Back to the woods':'Wróć do lasu',
 'Type its name':'Wpisz nazwę','{x} XP on the first try.':'{x} XP za pierwszym razem.','Tree name':'Nazwa drzewa','Check':'Sprawdź',
-'Narrow it down':'Zawęź wybór','Optional. Skip this and name it from memory for more XP.':'Nieobowiązkowe. Pomiń to i nazwij drzewo z pamięci, aby dostać więcej XP.',
+'Clear answers':'Wyczyść odpowiedzi','Narrow it down':'Zawęź wybór','Optional. Skip this and name it from memory for more XP.':'Nieobowiązkowe. Pomiń to i nazwij drzewo z pamięci, aby dostać więcej XP.',
 'Name it':'Nazwij je','Nothing fits all of those answers. Change one and look again.':'Nic nie pasuje do wszystkich odpowiedzi. Zmień jedną i spójrz jeszcze raz.',
 ', including 10 for a new tree':', w tym 10 za nowe drzewo',', from memory':', z pamięci',
 'That isn’t one of the trees here. Check the spelling, or look again.':'Tego drzewa tu nie ma. Sprawdź pisownię albo spójrz jeszcze raz.',
