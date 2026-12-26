@@ -52,13 +52,13 @@ h1{font-size:36px;font-weight:800}#xp{flex:1 1 230px;font-weight:600}#bar{height
 .pips{display:flex;gap:5px;align-items:center;font-size:14px;color:var(--soft)}.pips i{width:22px;height:8px;border-radius:4px;background:var(--line)}.pips i.on{background:var(--good)}
 footer{padding:22px 0;font-size:15px;color:var(--soft)}footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 </style>
-<section id="guide"><div class="wrap"><h2 data-t>Field guide</h2><p data-t>Name a tree to fill in its page. Three correct IDs and you know it.</p><div id="cards"></div></div></section>
+<section id="guide"><div class="wrap"><h2 data-t>Field guide</h2><p data-t>Name a tree to fill in its page. Three correct IDs and you know it.</p><p id="more"></p><div id="cards"></div></div></section>
 </main>
 <footer><div class="wrap"><span id="saved" data-t>Trees vary more than one photo can show, so check the photo links before trusting an ID outdoors. Photos are from iNaturalist, resized.</span><button id="backup" data-t>Back up or restore</button><button id="reset" data-t>Start over</button></div></footer>
 
 <style>
 dialog{border:0;border-radius:18px;padding:0;width:min(960px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--card);color:var(--ink)}dialog::backdrop{background:#0b150ecc}
-#up{width:min(560px,calc(100vw - 20px))}#ub{padding:18px;display:grid;gap:10px}#ub .k{display:grid;gap:4px;text-align:left;width:100%;padding:12px 14px;font-weight:400;border-color:var(--blaze)}#ub .k:disabled{border-color:var(--line);color:var(--soft)}#ub .k b{font-size:18px}#ub .k small{font-size:14px;font-weight:600}
+#up{width:min(560px,calc(100vw - 20px))}#ub{padding:18px;display:grid;gap:10px}#ub svg{width:100%;height:auto}#ub .k{display:grid;gap:4px;text-align:left;width:100%;padding:12px 14px;font-weight:400;border-color:var(--blaze)}#ub .k:disabled{border-color:var(--line);color:var(--soft)}#ub .k b{font-size:18px}#ub .k small{font-size:14px;font-weight:600}
 #bk{width:min(560px,calc(100vw - 20px))}#bb{padding:18px;display:grid;gap:10px}#bb label{font-weight:700}#bb textarea{font:16px/1.4 ui-monospace,Menlo,monospace;width:100%;height:84px;resize:vertical;border:2px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);padding:8px 10px;word-break:break-all}#bb button{justify-self:start}#bb hr{width:100%;border:0;border-top:2px solid var(--line);margin:6px 0}#bb [role=status]{font-weight:600}#bb [role=status]:empty{display:none}
 #tip{background:var(--card)}#tip .wrap{padding-block:14px;display:flex;flex-wrap:wrap;gap:10px}#tip p{flex:1 1 100%}
 #dt,#ut,#bt{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--sign);color:var(--cream);padding:10px 18px;position:sticky;top:0;z-index:2}#dt button,#bt button{background:none;border-color:#fff6}
@@ -118,7 +118,10 @@ const K=[
 {id:'latin',n:'Latin names',x:50,y:8,c:2,p:'bonly',d:'Adds scientific names to the field guide, so you know exactly which species somebody means.'}];
 const kb=Object.fromEntries(K.map(k=>[k.id,k]));
 const WALKS=[['sum','Summer walk',null,1],['mem','Name recall','mem',1.5],['bonly','Bark only','bonly',1.5],['wint','Winter woods','wint',2]];
-const LV=60;
+// Level 2 takes 60 XP, and each level after that takes 10 more than the last. need: XP for n level-ups. lvls: level-ups for that XP.
+const need=n=>55*n+5*n*n,lvls=x=>Math.floor((Math.sqrt(3025+20*x)-55)/10);
+// Trees open in groups, in SP order: 8 at first, then 4 more each time 60% of that number are known. Named 3 times is known.
+const START=8,GROUP=4,KNOWN=3;
 // s: the clue tab a question belongs to. w: whether it applies, given the answers so far.
 const KEY=[
 {k:'type',q:'What kind of leaf?',s:'leaf',o:[['needle','Needles or scales'],['simple','One blade'],['compound','Several leaflets']],t:s=>[s.type]},
@@ -130,14 +133,20 @@ const KEY=[
 {k:'tw',w:a=>a.type!='needle',q:'How do the leaves sit on the twig?',s:'twig',o:[['opp','In pairs'],['alt','Taking turns']],t:s=>[s.tw]},
 {k:'bk',q:'What is the bark like?',s:'bark',o:[['smooth','Smooth'],['ridged','Ridged or blocky'],['shaggy','Curling strips'],['peel','Peeling to pale']],t:s=>s.bk}];
 // ---------- state ----------
-const fresh=run=>({v:1,run,xp:0,own:['leaf'],m:{},walks:0,walk:null});
-const LS='ten-trees-1';let S;try{S=JSON.parse(localStorage.getItem(LS))}catch{}if(!S||S.v!==1)S=fresh(0);
+const fresh=run=>({v:1,run,xp:0,own:['leaf'],m:{},walks:0,walk:null,b:0});
+// b: extra points. Saves from when every level took 60 XP get the difference, so nobody loses a point.
+const migrate=s=>{s.b??=Math.max(0,Math.floor(s.xp/60)-lvls(s.xp));return s};
+const LS='ten-trees-1';let S;try{S=JSON.parse(localStorage.getItem(LS))}catch{}if(!S||S.v!==1)S=fresh(0);migrate(S);
 const score=s=>s.run*1e7+s.xp*100+s.own.length;
-const has=k=>S.own.includes(k),pts=()=>Math.floor(S.xp/LV)-S.own.reduce((a,k)=>a+kb[k].c,0),cnt=i=>S.m[i]||0;
+const has=k=>S.own.includes(k),pts=()=>Math.max(0,lvls(S.xp)+S.b-S.own.reduce((a,k)=>a+kb[k].c,0)),cnt=i=>S.m[i]||0,more=()=>S.own.length<K.length;
+const known=()=>SP.filter(s=>cnt(s.id)>=KNOWN).length,goal=n=>Math.ceil(n*.6);
+const opened=()=>{let n=START;while(n<SP.length&&known()>=goal(n))n+=GROUP;return n};
+// Trees in play: the open groups, any tree named before, and the trees on the current walk.
+const pool=w=>{const n=opened();return SP.filter((s,i)=>i<n||cnt(s.id)||w?.t.some(t=>t.id==s.id))};
 let ref=null,busy=false,dirty=false;
 async function push(){if(!ref)return;dirty=true;if(busy)return;busy=true;while(dirty){dirty=false;try{await ref.set(JSON.parse(JSON.stringify(S)))}catch{break}}busy=false}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch{}push()}
-function newWalk(kind){const pool=SP.map(s=>[Math.random()*(1+1.6*(3-Math.min(3,cnt(s.id)))),s.id]).sort((a,b)=>b[0]-a[0]).slice(0,6).map(p=>p[1]).sort(()=>Math.random()-.5);S.walk={kind,t:pool.map(id=>({id,done:0,bad:[],key:0})),gain:0,over:0};save()}
+function newWalk(kind){const six=pool().map(s=>[Math.random()*(1+1.6*(3-Math.min(3,cnt(s.id)))),s.id]).sort((a,b)=>b[0]-a[0]).slice(0,6).map(p=>p[1]).sort(()=>Math.random()-.5);S.walk={kind,t:six.map(id=>({id,done:0,bad:[],key:0})),gain:0,over:0};save()}
 if(!S.walk)newWalk('sum');
 // ---------- scene ----------
 const small=()=>innerWidth<620;
@@ -153,16 +162,16 @@ function scene(){const sm=small(),H=sm?640:560,W=sm?600:Math.round(innerWidth/Ma
  order.map(i=>{const o=w.t[i],s=by[o.id],[x,y,k]=pos[i],tag=o.done?tx(s,'s'):'?',tw=o.done?tag.length*(sm?12.4:11.6)*(lang=='ru'?1.12:1)+26:46,fs=sm?23:21,cx=Math.max(tw/2+4,Math.min(W-tw/2-4,x));return`<g class="t" data-i="${i}" tabindex="0" role="button" aria-label="${o.done?_('{x}, named',{x:tx(s,'n')}):_('Unknown tree {n}',{n:i+1})}">${treeArt(s,x,y,sm?k*.72:k,wi)}<g class="tag"><rect x="${cx-tw/2}" y="${y-62}" width="${tw}" height="40" rx="7" fill="${o.done?'#56341f':'#f2b51d'}" stroke="#fff3d3" stroke-width="2"/><text x="${cx}" y="${y-34.5}" text-anchor="middle" font-family="National Park,Overpass,sans-serif" font-weight="700" font-size="${fs}" fill="${o.done?'#fff3d3':'#2a1a08'}">${tag}</text></g></g>`}).join('')}
 // ---------- page ----------
 let sel='twig';
-function top(){const p=pts(),lv=Math.floor(S.xp/LV)+1;$('xpt').textContent=_('Level {l}, {x} XP',{l:lv,x:S.xp})+(p?_(' · {n} knowledge point to spend| · {n} knowledge points to spend',{n:p}):'');$('bar').firstChild.style.width=S.xp%LV/LV*100+'%';
+function top(){const p=more()?pts():0,l=lvls(S.xp),lv=l+1;$('xpt').textContent=_('Level {l}, {x} XP',{l:lv,x:S.xp})+(p?_(' · {n} knowledge point to spend| · {n} knowledge points to spend',{n:p}):'');$('bar').firstChild.style.width=(S.xp-need(l))/(need(l+1)-need(l))*100+'%';
  const w=S.walk,left=w.t.filter(t=>!t.done).length;$('msg').textContent=left?(left==6?_('Six trees to name. Pick one and take a close look.'):_('{n} tree left to name.|{n} trees left to name.',{n:left})):_('Walk finished: {x} XP. Pick your next walk.',{x:w.gain});
  $('walks').innerHTML=WALKS.filter(k=>!k[2]||has(k[2])).map(k=>`<button data-w="${k[0]}" aria-pressed="${w.kind==k[0]&&!!left}">${left&&w.kind==k[0]?_(k[1]):_('Start {x}',{x:low(_(k[1]))})}</button>`).join('')}
-function know(){const p=pts();$('pts').textContent=_('Every {x} XP earns a knowledge point. ',{x:LV})+(p?_('You have {x}.',{x:p}):_('Next one in {x} XP.',{x:LV-S.xp%LV}));
+function know(){const p=pts();$('pts').textContent=more()?_('Each level earns a knowledge point. ')+(p?_('You have {x}.',{x:p}):_('Next one in {x} XP.',{x:need(lvls(S.xp)+1)-S.xp})):_('You’ve learned every skill.');
  const st=k=>has(k.id)?'own':has(k.p)&&p>=k.c?'can':'no';const W=$('kt').clientWidth,H=$('kt').clientHeight,nd=K.map(k=>{const a=k.p&&kb[k.p];return{x:k.x*W/100,y:k.y*H/100,px:a&&a.x*W/100,py:a&&a.y*H/100,st:st(k)}});
  $('kt').innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${treeArt.know(W,H,nd)}</svg>`+K.map(k=>`<button data-k="${k.id}" class="${st(k)}" aria-pressed="${sel==k.id}" style="left:${k.x}%;top:${k.y}%">${_(k.n)}</button>`).join('');
  const k=kb[sel],s=st(k);$('kd').innerHTML=`<h3>${_(k.n)}</h3><p>${_(k.d)}</p>`+(s=='own'?`<p><b>${_('You know this.')}</b></p>`:s=='can'?`<button class="go" id="buy">${_('Learn it for {n} point|Learn it for {n} points',{n:k.c})}</button>`:`<p><b>${has(k.p)?_('Costs {n} point. You have {p}.|Costs {n} points. You have {p}.',{n:k.c,p}):_('Learn {x} first.',{x:low(_(kb[k.p].n))})}</b></p>`)}
 const photo=s=>`<a href="https://www.inaturalist.org/search?q=${encodeURIComponent(s.l)}" target="_blank" rel="noopener">${_('See more photos on iNaturalist')}</a>`;
 const facts=s=>(has('wild')?`<p><b>${_('Wildlife.')}</b> ${tx(s,'wild')}</p>`:'')+(has('use')?`<p><b>${_('Wood.')}</b> ${tx(s,'use')}</p>`:'');
-function guide(){$('cards').innerHTML=SP.map(s=>{const c=cnt(s.id);return c?`<article>${pic(s,'leaf',1)}<h3>${tx(s,'n')}</h3>${has('latin')?`<p><i>${s.l}</i></p>`:''}<div class="pips">${[0,1,2].map(i=>`<i class="${c>i?'on':''}"></i>`).join('')}<span>${c>2?_('You know this one'):_('{x} of 3',{x:c})}</span></div><p>${tx(s,'leaf')}</p>${has('bark')?`<p><b>${_('Bark.')}</b> ${tx(s,'bark')}</p>`:''}${has('seed')?`<p><b>${_('Seeds.')}</b> ${tx(s,'seed')}</p>`:''}${facts(s)}<p>${photo(s)}</p></article>`:`<article class="un">${pic(s,'leaf')}<h3>${_('Not named yet')}</h3></article>`}).join('')}
+function guide(){const o=opened();$('more').textContent=pool().length<SP.length&&o<SP.length?_('Learn {n} more tree and new ones will appear in the woods.|Learn {n} more trees and new ones will appear in the woods.',{n:goal(o)-known()}):'';$('cards').innerHTML=pool(S.walk).map(s=>{const c=cnt(s.id);return c?`<article>${pic(s,'leaf',1)}<h3>${tx(s,'n')}</h3>${has('latin')?`<p><i>${s.l}</i></p>`:''}<div class="pips">${[0,1,2].map(i=>`<i class="${c>i?'on':''}"></i>`).join('')}<span>${c>2?_('You know this one'):_('{x} of 3',{x:c})}</span></div><p>${tx(s,'leaf')}</p>${has('bark')?`<p><b>${_('Bark.')}</b> ${tx(s,'bark')}</p>`:''}${has('seed')?`<p><b>${_('Seeds.')}</b> ${tx(s,'seed')}</p>`:''}${facts(s)}<p>${photo(s)}</p></article>`:`<article class="un">${pic(s,'leaf')}<h3>${_('Not named yet')}</h3></article>`}).join('')}
 const all=()=>{top();scene();know();guide()};
 // ---------- looking at a tree ----------
 let cur=-1,tab,ans={},say='',won=null;
@@ -175,48 +184,52 @@ function look(){const o=S.walk.t[cur],s=by[o.id],cs=o.done?[...new Set([...clues
  $('dh').textContent=o.done?tx(s,'n'):_('What tree is this?');
  $('tabs').innerHTML=cs.map(c=>`<button data-c="${c}" aria-pressed="${c==tab}">${_(CL[c][0])}</button>`).join('');$('pic').innerHTML=pic(s,tab,o.done);$('note').textContent=CL[tab][1](s);
  if(o.done){$('side').innerHTML=`<div id="res">${won!=null?`<p class="big">${won.t}</p>`:''}<h2>${tx(s,'n')}</h2>${has('latin')?`<p><i>${s.l}</i></p>`:''}<p><b>${_('Remember it by:')}</b> ${low(tx(s,'tell'))}.</p>${facts(s)}<p>${photo(s)}</p><button class="go" id="next">${S.walk.t.some(t=>!t.done)?_('Next tree'):_('Back to the woods')}</button></div>`;return}
- const typed=S.walk.kind=='mem',qs=typed?[]:KEY.filter(q=>q.s==tab&&asks(q)),used=Object.keys(ans).length,ok=SP.filter(fits),m=WALKS.find(w=>w[0]==S.walk.kind)[3];
+ const typed=S.walk.kind=='mem',qs=typed?[]:KEY.filter(q=>q.s==tab&&asks(q)),used=Object.keys(ans).length,trees=pool(S.walk),ok=trees.filter(fits),m=WALKS.find(w=>w[0]==S.walk.kind)[3];
  $('side').innerHTML=`<p id="say" role="status">${say}</p>`+(typed?`<h3>${_('Type its name')}</h3><p>${_('{x} XP on the first try.',{x:Math.round(20*m)})}</p><form id="typed"><input id="nm" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${_('Tree name')}"><button class="go">${_('Check')}</button></form>`:
- `<div class="nar">${qs.length?`<button id="nar" aria-expanded="${nar}">${_('Narrow it down')}</button>`:''}${used?`<button id="clr">${_('Clear answers')}</button>`:''}</div>${qs.length&&nar?`<p style="margin-bottom:8px;font-size:15px">${_('Optional. Skip this and name it from memory for more XP.')}</p>`:''}${(nar?qs:[]).map(q=>`<div class="q"><span>${_(q.q)}</span>${q.o.map(([v,t])=>`<button data-q="${q.k}" data-v="${v}" aria-pressed="${ans[q.k]==v}">${_(t)}</button>`).join('')}</div>`).join('')}<h3>${_('Name it')}</h3>${ok.length?'':`<p>${_('Nothing fits all of those answers. Change one and look again.')}</p>`}<div id="names">${SP.map(x=>`<button data-n="${x.id}" class="${o.bad.includes(x.id)?'x':fits(x)?'':'out'}" ${o.bad.includes(x.id)?'disabled':''}>${tx(x,'n')}${used&&ok.length<=4&&fits(x)&&cs.includes('leaf')?`<small>${tx(x,'tell')}</small>`:''}</button>`).join('')}</div>`)}
+ `<div class="nar">${qs.length?`<button id="nar" aria-expanded="${nar}">${_('Narrow it down')}</button>`:''}${used?`<button id="clr">${_('Clear answers')}</button>`:''}</div>${qs.length&&nar?`<p style="margin-bottom:8px;font-size:15px">${_('Optional. Skip this and name it from memory for more XP.')}</p>`:''}${(nar?qs:[]).map(q=>`<div class="q"><span>${_(q.q)}</span>${q.o.map(([v,t])=>`<button data-q="${q.k}" data-v="${v}" aria-pressed="${ans[q.k]==v}">${_(t)}</button>`).join('')}</div>`).join('')}<h3>${_('Name it')}</h3>${ok.length?'':`<p>${_('Nothing fits all of those answers. Change one and look again.')}</p>`}<div id="names">${trees.map(x=>`<button data-n="${x.id}" class="${o.bad.includes(x.id)?'x':fits(x)?'':'out'}" ${o.bad.includes(x.id)?'disabled':''}>${tx(x,'n')}${used&&ok.length<=4&&fits(x)&&cs.includes('leaf')?`<small>${tx(x,'tell')}</small>`:''}</button>`).join('')}</div>`)}
 function guess(id){const o=S.walk.t[cur],s=by[o.id],W=S.walk,m=WALKS.find(w=>w[0]==W.kind)[3];
- if(id==s.id){const first=!cnt(s.id),g=o.bad.length?0:Math.round((o.key?12:20)*m)+(first?10:0);o.done=1;if(!o.bad.length||first)S.m[s.id]=cnt(s.id)+1;won={t:o.bad.length?_('That’s it. No XP for this tree after a wrong guess.'):`+${g} XP`+(first?_(', including 10 for a new tree'):!o.key?_(', from memory'):'')};award(g);return}
+ if(id==s.id){const first=!cnt(s.id),g=o.bad.length?0:Math.round((o.key?12:20)*m)+(first?10:0);o.done=1;const was=opened();if(!o.bad.length||first)S.m[s.id]=cnt(s.id)+1;const learned=!o.bad.length&&cnt(s.id)==KNOWN,newer=SP.slice(was,opened()).filter(x=>!cnt(x.id)).length;won={t:o.bad.length?_('That’s it. No XP for this tree after a wrong guess.'):`+${g} XP`+(first?_(', including 10 for a new tree'):!o.key?_(', from memory'):'')};if(learned){won.t+=_(' · You know this tree now: +10');fin=+(known()==SP.length)}if(newer>0)won.t+=_(' · {n} new tree in the woods from your next walk!| · {n} new trees in the woods from your next walk!',{n:newer});award(g+(learned?10:0));return}
  if(!id){say=_('That isn’t one of the trees here. Check the spelling, or look again.');return look()}
  if(!o.bad.includes(id))o.bad.push(id);const x=by[id],cl=clues()[0];
  if(o.bad.length>2){o.done=1;won={t:_('This one is {x}. No XP for this tree.',{x:mid(s)})};award(0);return}
  say=_('Not {x}. On that one, look for: {y}',{x:mid(x),y:CL[cl][1](x)});save();look()}
-function award(g){const W=S.walk,b=pts();S.xp+=g;W.gain+=g;if(!W.over&&W.t.every(t=>t.done)){W.over=1;S.walks++;S.xp+=15;W.gain+=15;won.t+=_(' · +15 for finishing the walk')}if(pts()>b){won.t+=_(' · New knowledge point!');up=+(S.own.length<K.length)}save();look();all();$('dlg').scrollTop=0}
+function award(g){const W=S.walk,b=pts();S.xp+=g;W.gain+=g;if(!W.over&&W.t.every(t=>t.done)){W.over=1;S.walks++;S.xp+=15;W.gain+=15;won.t+=_(' · +15 for finishing the walk')}if(pts()>b&&more()){won.t+=_(' · New knowledge point!');up=1}save();look();all();$('dlg').scrollTop=0}
 // ---------- level up ----------
 // up: a level was just gained. go: the tree to open once the pop-up closes.
-let up=0,go=-1;
+// fin: the last tree was just learned.
+let up=0,go=-1,fin=0;
 const learn=id=>{const k=kb[id];if(has(id)||!has(k.p)||pts()<k.c)return;S.own.push(id);save();all()};
-function levelUp(){const p=pts(),ks=K.filter(k=>k.p&&!has(k.id)&&has(k.p));$('uh').textContent=_('Level {l}!',{l:Math.floor(S.xp/LV)+1});
+function finale(){fin=0;$('uh').textContent=_('You know all {n} trees!',{n:SP.length});const w=SP.length/2;
+ $('ub').innerHTML=`<svg viewBox="0 0 ${w*110} 400" aria-hidden="true">${SP.map((s,i)=>treeArt(s,55+i%w*110,190+(i/w|0)*195,.45)).join('')}</svg><p>${_('You’ve named every tree here at least three times. For a harder test, try name recall, bark only or winter woods.')}</p><button class="go" id="fok">${_('Back to the woods')}</button>`;
+ if(!$('up').open)$('up').showModal();$('up').scrollTop=0}
+function levelUp(){const p=pts(),ks=K.filter(k=>k.p&&!has(k.id)&&has(k.p));$('uh').textContent=_('Level {l}!',{l:lvls(S.xp)+1});
  $('ub').innerHTML=`<p><b>${_('You have {n} knowledge point. What do you want to learn?|You have {n} knowledge points. What do you want to learn?',{n:p})}</b></p>`+ks.map(k=>`<button class="k" data-k="${k.id}" ${p<k.c?'disabled':''}><b>${_(k.n)}</b><span>${_(k.d)}</span><small>${_('Costs {n} point|Costs {n} points',{n:k.c})}</small></button>`).join('')+`<button id="later">${_('Save it for later')}</button>`;
  if(!$('up').open)$('up').showModal();$('up').scrollTop=0}
 // ---------- events ----------
 // Buttons call these directly. The close events are for the Esc key.
-const shut=()=>{$('dlg').close();if(up){up=0;levelUp()}},upDone=()=>{$('up').close();const i=go;go=-1;if(i>=0)open(i)};
+const shut=()=>{$('dlg').close();if(fin)finale();else if(up){up=0;levelUp()}},upDone=()=>{$('up').close();const i=go;go=-1;if(i>=0)open(i)};
 $('dlg').addEventListener('close',()=>{if(!$('dlg').open)shut()});$('up').addEventListener('close',()=>{if(!$('up').open)upDone()});
-$('up').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.k){learn(b.dataset.k);if(K.some(k=>k.p&&!has(k.id)&&has(k.p)&&pts()>=k.c))return levelUp()}if(b||e.target==$('up'))upDone()});
+$('up').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.id=='fok'&&up){up=0;return levelUp()}if(b?.dataset.k){learn(b.dataset.k);if(K.some(k=>k.p&&!has(k.id)&&has(k.p)&&pts()>=k.c))return levelUp()}if(b||e.target==$('up'))upDone()});
 const pick=e=>{const t=e.target.closest('.t');if(t)open(+t.dataset.i)};
 $('scene').addEventListener('click',pick);$('scene').addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();pick(e)}});
 $('walks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const w=S.walk;if(w.kind==b.dataset.w&&w.t.some(t=>!t.done))return;newWalk(b.dataset.w);all()});
 $('kt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel=b.dataset.k;know();$('kt').querySelector(`[data-k=${sel}]`).focus({preventScroll:true})}});
 $('kd').addEventListener('click',e=>{if(e.target.id=='buy')learn(sel)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const n=$('nm')?.value;tab=b.dataset.c;look();if(n)$('nm').value=n}});
-$('side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){const{q,v}=b.dataset;if(ans[q]==v)delete ans[q];else ans[q]=v;for(const x of KEY)if(!asks(x))delete ans[x.k];S.walk.t[cur].key=1;save();look();$('side').querySelector(`[data-q=${q}][data-v=${v}]`).focus({preventScroll:true})}else if(b.id=='nar'){nar=!nar;look();$('nar').focus({preventScroll:true})}else if(b.id=='clr'){ans={};look();$('nar')?.focus({preventScroll:true})}else if(b.dataset.n)guess(b.dataset.n);else if(b.id=='next'){const i=S.walk.t.findIndex(t=>!t.done);if(up){go=i;shut()}else{shut();if(i>=0)open(i)}}});
+$('side').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){const{q,v}=b.dataset;if(ans[q]==v)delete ans[q];else ans[q]=v;for(const x of KEY)if(!asks(x))delete ans[x.k];S.walk.t[cur].key=1;save();look();$('side').querySelector(`[data-q=${q}][data-v=${v}]`).focus({preventScroll:true})}else if(b.id=='nar'){nar=!nar;look();$('nar').focus({preventScroll:true})}else if(b.id=='clr'){ans={};look();$('nar')?.focus({preventScroll:true})}else if(b.dataset.n)guess(b.dataset.n);else if(b.id=='next'){const i=S.walk.t.findIndex(t=>!t.done);if(up||fin){go=i;shut()}else{shut();if(i>=0)open(i)}}});
 $('side').addEventListener('submit',e=>{e.preventDefault();const c=t=>t.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[^\p{L}]/gu,''),v=c($('nm').value);if(!v)return;const s=SP.find(s=>[s.n,...s.al,s.l,...Object.values(LANGS).flatMap(L=>[L.sp[s.id].n,L.sp[s.id].s,...L.sp[s.id].al])].some(n=>c(n)==v));guess(s&&s.id);$('nm')?.focus()});
 $('close').onclick=shut;$('dlg').addEventListener('click',e=>{if(e.target==$('dlg'))shut()});
 let arm=0;$('reset').onclick=()=>{if(!arm){arm=1;$('reset').textContent=_('Tap again to erase all progress');setTimeout(()=>{arm=0;$('reset').textContent=_('Start over')},4000);return}arm=0;$('reset').textContent=_('Start over');S=fresh(S.run+1);newWalk('sum');all()};
 $('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem(LG,lang)}catch{}words();all()};
 // ---------- backup code ----------
-// TWIG1.<XP, walks, skills and tree counts>.<checksum>. A code can come from anyone, so read() rebuilds the save from known ids only.
+// TWIG1.<XP, walks, skills, tree counts and extra points>.<checksum>. Older codes have no extra points. A code can come from anyone, so read() rebuilds the save from known ids only.
 const sum=t=>{let h=7;for(const c of t)h=(h*31+c.charCodeAt())>>>0;return h.toString(36)};
-const code=()=>{const b=btoa([S.xp,S.walks,S.own.join(),Object.entries(S.m).map(e=>e.join('')).join()].join(';')).replace(/=/g,'');return`TWIG1.${b}.${sum(b)}`};
+const code=()=>{const b=btoa([S.xp,S.walks,S.own.join(),Object.entries(S.m).map(e=>e.join('')).join(),S.b].join(';')).replace(/=/g,'');return`TWIG1.${b}.${sum(b)}`};
 const read=t=>{const m=t.replace(/\s/g,'').match(/^TWIG1\.([A-Za-z0-9+/]+)\.([a-z0-9]+)$/);if(!m||sum(m[1])!=m[2])return null;let r;try{r=atob(m[1]).split(';')}catch{return null}
- const n=/^\d{1,6}$/,[xp,walks,own,c]=r;if(r.length!=4||!n.test(xp)||!n.test(walks))return null;const o=own.split(',');if(!o.includes('leaf')||new Set(o).size!=o.length||!o.every(k=>K.some(x=>x.id==k&&(!x.p||o.includes(x.p)))))return null;
+ const n=/^\d{1,6}$/,[xp,walks,own,c,b]=r;if(r.length<4||r.length>5||b!=null&&(!n.test(b)||+b>xp/60)||!n.test(xp)||!n.test(walks))return null;const o=own.split(',');if(!o.includes('leaf')||new Set(o).size!=o.length||!o.every(k=>K.some(x=>x.id==k&&(!x.p||o.includes(x.p)))))return null;
  const g={};for(const e of c?c.split(','):[]){const i=e.slice(0,2),q=e.slice(2);if(!SP.some(s=>s.id==i)||!n.test(q))return null;g[i]=+q}
- const s={...fresh(0),xp:+xp,walks:+walks,own:o,m:g};return Math.floor(s.xp/LV)<o.reduce((a,k)=>a+kb[k].c,0)?null:s};
-const lvl=s=>_('Level {l}, {x} XP',{l:Math.floor(s.xp/LV)+1,x:s.xp});let sure='';
+ const s=migrate({...fresh(0),xp:+xp,walks:+walks,own:o,m:g,b:b==null?null:+b});return lvls(s.xp)+s.b<o.reduce((a,k)=>a+kb[k].c,0)?null:s};
+const lvl=s=>_('Level {l}, {x} XP',{l:lvls(s.xp)+1,x:s.xp});let sure='';
 const backup=()=>{sure=$('paste').value=$('cs').textContent=$('rs').textContent='';$('code').value=code();$('bk').showModal()};
 $('backup').onclick=$('tipb').onclick=backup;$('bx').onclick=()=>$('bk').close();$('bk').addEventListener('click',e=>{if(e.target==$('bk'))$('bk').close()});
 $('copy').onclick=async()=>{let ok=1;try{await navigator.clipboard.writeText($('code').value)}catch{$('code').select();try{ok=document.execCommand('copy')}catch{ok=0}}$('cs').textContent=ok?_('Copied.'):_('Couldn’t copy it for you. Select the code and copy it yourself.')};
@@ -231,7 +244,7 @@ let was=innerWidth;addEventListener('resize',()=>{if(innerWidth!=was){was=innerW
 words();all();
 // ---------- progress across devices ----------
 (async()=>{try{const c=window.claude;if(!c?.use)return;const[db,user]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!user)return;const id=await user.id();if(!id)return;const d=db.doc('data/users/'+id+'/progress');
- d.onSnapshot(sn=>{const x=sn.exists?sn.data():null;if(x&&x.v===1&&score(x)>score(S)){S=JSON.parse(JSON.stringify(x));try{localStorage.setItem(LS,JSON.stringify(S))}catch{}up=0;go=-1;$('dlg').close();$('up').close();all()}
+ d.onSnapshot(sn=>{const x=sn.exists?sn.data():null;if(x&&x.v===1&&score(x)>score(S)){S=migrate(JSON.parse(JSON.stringify(x)));try{localStorage.setItem(LS,JSON.stringify(S))}catch{}up=fin=0;go=-1;$('dlg').close();$('up').close();all()}
  if(!sn.metadata?.fromCache&&!ref){ref=d;if(!x||score(S)>score(x))push()}},()=>{})}catch{}})();
 }
 </script>

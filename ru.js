@@ -85,7 +85,7 @@ const RU={ui:{
 "Six trees to name. Pick one and take a close look.":"Нужно назвать шесть деревьев. Выбери одно и рассмотри его поближе.",
 "{n} tree left to name.|{n} trees left to name.":"Осталось назвать {n} дерево.|Осталось назвать {n} дерева.|Осталось назвать {n} деревьев.",
 "Walk finished: {x} XP. Pick your next walk.":"Прогулка окончена: {x} XP. Выбери следующую.",
-"Every {x} XP earns a knowledge point. ":"Каждые {x} XP дают очко знаний. ",
+"Each level earns a knowledge point. ":"Каждый уровень даёт очко знаний. ","You’ve learned every skill.":"Все навыки уже изучены.","Learn {n} more tree and new ones will appear in the woods.|Learn {n} more trees and new ones will appear in the woods.":"Выучи ещё {n} дерево, и в лесу появятся новые.|Выучи ещё {n} дерева, и в лесу появятся новые.|Выучи ещё {n} деревьев, и в лесу появятся новые."," · You know this tree now: +10":" · Теперь ты знаешь это дерево: +10"," · {n} new tree in the woods from your next walk!| · {n} new trees in the woods from your next walk!":" · {n} новое дерево в лесу со следующей прогулки!| · {n} новых дерева в лесу со следующей прогулки!| · {n} новых деревьев в лесу со следующей прогулки!","You know all {n} trees!":"Ты знаешь все деревья: {n}!","You’ve named every tree here at least three times. For a harder test, try name recall, bark only or winter woods.":"Каждое дерево здесь названо не меньше трёх раз. Хочешь посложнее? Попробуй прогулку по памяти, только по коре или по зимнему лесу.",
 "You have {x}.":"У тебя: {x}.",
 "Next one in {x} XP.":"Следующее через {x} XP.",
 "You know this.":"Это ты уже знаешь.",

@@ -85,7 +85,7 @@ const ES={ui:{
 "Six trees to name. Pick one and take a close look.":"Hay seis árboles por nombrar. Elige uno y míralo de cerca.",
 "{n} tree left to name.|{n} trees left to name.":"Queda {n} árbol por nombrar.|Quedan {n} árboles por nombrar.",
 "Walk finished: {x} XP. Pick your next walk.":"Paseo terminado: {x} XP. Elige el siguiente.",
-"Every {x} XP earns a knowledge point. ":"Cada {x} XP dan un punto de conocimiento. ",
+"Each level earns a knowledge point. ":"Cada nivel da un punto de conocimiento. ","You’ve learned every skill.":"Ya aprendiste todas las habilidades.","Learn {n} more tree and new ones will appear in the woods.|Learn {n} more trees and new ones will appear in the woods.":"Aprende {n} árbol más y aparecerán otros nuevos en el bosque.|Aprende {n} árboles más y aparecerán otros nuevos en el bosque."," · You know this tree now: +10":" · Ya conoces este árbol: +10"," · {n} new tree in the woods from your next walk!| · {n} new trees in the woods from your next walk!":" · ¡{n} árbol nuevo en el bosque desde tu próximo paseo!| · ¡{n} árboles nuevos en el bosque desde tu próximo paseo!","You know all {n} trees!":"¡Conoces los {n} árboles!","You’ve named every tree here at least three times. For a harder test, try name recall, bark only or winter woods.":"Has nombrado cada árbol al menos tres veces. Si quieres algo más difícil, prueba a nombrarlos de memoria, solo con la corteza o en el bosque de invierno.",
 "You have {x}.":"Tienes: {x}.",
 "Next one in {x} XP.":"El siguiente, en {x} XP.",
 "You know this.":"Esto ya lo sabes.",
